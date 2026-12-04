@@ -1,5 +1,7 @@
 #!/bin/sh
-# Build the Max external chimera~.mxo (macOS, this machine's architecture).
+# Build the Max external: chimera~.mxo for macOS (universal: Apple silicon and Intel) and, if
+# mingw-w64 is installed (brew install mingw-w64), chimera~.mxe64 for 64-bit Windows.
+# Needs the Rust targets: rustup target add aarch64-apple-darwin x86_64-apple-darwin x86_64-pc-windows-gnu
 #
 #   max/build.sh [--install | --package]
 #
@@ -23,15 +25,20 @@ if [ ! -d "$C74/max-includes" ]; then
 fi
 
 # panic = unwind (the plugin profile): the Rust side catches a panic instead of taking Max down
-cargo build --manifest-path "$ROOT/Cargo.toml" -p chimera-max --profile plugin
+for T in aarch64-apple-darwin x86_64-apple-darwin; do
+    cargo build --manifest-path "$ROOT/Cargo.toml" -p chimera-max --profile plugin --target "$T"
+done
+mkdir -p "$OUT"
+lipo -create "$ROOT/target/aarch64-apple-darwin/plugin/libchimera_max.a" "$ROOT/target/x86_64-apple-darwin/plugin/libchimera_max.a" \
+    -output "$OUT/libchimera_max.a"
 
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS"
-clang -O2 -bundle -mmacosx-version-min=11.0 \
+clang -O2 -bundle -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
     -I"$C74" -I"$C74/max-includes" -I"$C74/msp-includes" -I"$C74/jit-includes" \
     -F"$C74/max-includes" -F"$C74/msp-includes" -F"$C74/jit-includes" \
     -Wl,-undefined,dynamic_lookup -Wl,-exported_symbol,_ext_main -Wl,-dead_strip \
-    "$ROOT/max/chimera~.c" "$ROOT/target/plugin/libchimera_max.a" \
+    "$ROOT/max/chimera~.c" "$OUT/libchimera_max.a" \
     -framework JitterAPI -lc -lm \
     -o "$BUNDLE/Contents/MacOS/chimera~"
 
@@ -56,11 +63,35 @@ EOF
 codesign -s - -f "$BUNDLE" >/dev/null 2>&1
 echo "built $BUNDLE"
 
+# Windows: a DLL named .mxe64, linked against the SDK's import libraries; mingw's runtime is
+# linked in statically, so it needs nothing beyond Windows itself
+WIN="$OUT/chimera~.mxe64"
+rm -f "$WIN"
+if command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1; then
+    CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
+        cargo build --manifest-path "$ROOT/Cargo.toml" -p chimera-max --profile plugin --target x86_64-pc-windows-gnu
+    # the SDK's headers warn about themselves under gcc (multi-character constants; C74DebugBreak redefined, which no flag silences)
+    x86_64-w64-mingw32-gcc -O2 -shared -DWIN_VERSION -DWIN_EXT_VERSION -D_CRT_SECURE_NO_WARNINGS \
+        -Wno-multichar \
+        -I"$C74" -I"$C74/max-includes" -I"$C74/msp-includes" -I"$C74/jit-includes" \
+        "$ROOT/max/chimera~.c" "$ROOT/target/x86_64-pc-windows-gnu/plugin/libchimera_max.a" \
+        "$C74/max-includes/x64/MaxAPI.lib" "$C74/msp-includes/x64/MaxAudio.lib" "$C74/jit-includes/x64/jitlib.lib" \
+        -static -static-libgcc -s \
+        -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization \
+        -o "$WIN"
+    echo "built $WIN"
+else
+    echo "no Windows build: install mingw-w64 (brew install mingw-w64)"
+fi
+
 PKG="$ROOT/max/chimera"
 if [ "${1:-}" = "--package" ]; then
     mkdir -p "$PKG/externals"
     rm -rf "$PKG/externals/chimera~.mxo"
     cp -R "$BUNDLE" "$PKG/externals/"
+    if [ -f "$WIN" ]; then
+        cp "$WIN" "$PKG/externals/"
+    fi
     echo "packaged in $PKG"
 fi
 

@@ -8,12 +8,12 @@
 	"max_version_min" : "9.0",
 	"os" : {
 		"macintosh" : {
-			"platform" : [ "aarch64" ],
+			"platform" : [ "aarch64", "x64" ],
 			"min_version" : "11.0"
 		},
 		"windows" : {
-			"platform" : [ ],
-			"min_version" : "none"
+			"platform" : [ "x64" ],
+			"min_version" : "10"
 		}
 	},
 	"tags" : [ "voice", "synthesis", "speech", "physical modeling", "jitter" ]

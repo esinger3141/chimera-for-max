@@ -163,7 +163,7 @@ static void chimera_send(t_chimera* x, const char* sel, long argc, t_atom* argv)
         if (atom_gettype(argv + i) == A_SYM) {
             snprintf(word, sizeof(word), "%s", atom_getsym(argv + i)->s_name);
         } else if (atom_gettype(argv + i) == A_LONG) {
-            snprintf(word, sizeof(word), "%ld", (long)atom_getlong(argv + i));
+            snprintf(word, sizeof(word), "%lld", (long long)atom_getlong(argv + i));
         } else {
             snprintf(word, sizeof(word), "%g", atom_getfloat(argv + i));
         }
@@ -330,7 +330,7 @@ static void chimera_bang(t_chimera* x)
         x->matrix_name = jit_symbol_unique();
         x->matrix = jit_object_register(x->matrix, x->matrix_name);
     }
-    long lock = (long)jit_object_method(x->matrix, gensym("lock"), 1);
+    t_ptr_int lock = (t_ptr_int)jit_object_method(x->matrix, gensym("lock"), 1);
     t_jit_matrix_info info;
     char* data = NULL;
     jit_object_method(x->matrix, gensym("getinfo"), &info);

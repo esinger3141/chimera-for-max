@@ -16,8 +16,9 @@ This folder is a Max package: the object, its help patch, and this README.
 ## Requirements
 
 - Max 9 (Max 8 may work, but it hasn't been tried).
-- A Mac with Apple silicon (M1 or later), on macOS 11 or later. Intel Macs and Windows aren't
-  supported yet.
+- macOS 11 or later, on Apple silicon or Intel (`chimera~.mxo` is universal), or
+- 64-bit Windows 10 or 11 (`chimera~.mxe64`). The Windows build is cross-compiled on a Mac and
+  hasn't been tried on Windows yet: please open an issue if it doesn't load.
 
 ## Install
 
@@ -26,9 +27,12 @@ This folder is a Max package: the object, its help patch, and this README.
      `max/chimera`; or
    - clone it: `git clone https://github.com/esinger3141/chimera-vocal-synth.git`.
 2. Quit Max.
-3. Copy the `chimera` folder into `~/Documents/Max 9/Packages/`, so that you have
-   `~/Documents/Max 9/Packages/chimera/externals/chimera~.mxo`.
-4. If you downloaded a ZIP, macOS has marked the object as downloaded from the internet and may
+3. Copy the `chimera` folder into Max's Packages folder:
+   - Mac: `~/Documents/Max 9/Packages/`, so that you have
+     `~/Documents/Max 9/Packages/chimera/externals/chimera~.mxo`;
+   - Windows: `Documents\Max 9\Packages\`, so that you have
+     `Documents\Max 9\Packages\chimera\externals\chimera~.mxe64`.
+4. Mac only: if you downloaded a ZIP, macOS has marked the object as downloaded from the internet and may
    refuse to load it ("chimera~.mxo can't be opened" or "bad object"). The object isn't signed by
    an identified developer, so clear the mark once in Terminal:
 
@@ -36,7 +40,8 @@ This folder is a Max package: the object, its help patch, and this README.
    xattr -dr com.apple.quarantine ~/Documents/Max\ 9/Packages/chimera
    ```
 
-   A `git clone` doesn't need this.
+   A `git clone` doesn't need this. On Windows, if Max reports the object can't be loaded,
+   right-click `chimera~.mxe64` → Properties, tick **Unblock**, and restart Max.
 5. Start Max, make a new object box, and type `chimera~`. The Max window shows the credit line.
    Option-click (or right-click → Open chimera~ Help) to open the help patch.
 
@@ -68,15 +73,18 @@ Send `help` to `chimera~` to print every message in the Max window.
 
 ## Build it yourself
 
-You need Rust (`rustup`), Xcode's command-line tools, and the Max SDK
-([max-sdk-base](https://github.com/Cycling74/max-sdk-base)). From the repository's root:
+On a Mac you need Rust (`rustup`, with the targets `aarch64-apple-darwin x86_64-apple-darwin
+x86_64-pc-windows-gnu`), Xcode's command-line tools, `mingw-w64` for the Windows build
+(`brew install mingw-w64`), and the Max SDK
+([max-sdk-base](https://github.com/Cycling74/max-sdk-base)). One run builds both the Mac and the
+Windows object. From the repository's root:
 
 ```sh
 MAX_SDK=/path/to/max-sdk-base max/build.sh --install   # build and install into Max 9's Packages
-max/build.sh --package                                 # update this folder's chimera~.mxo
+max/build.sh --package                                 # update this folder's chimera~.mxo and .mxe64
 python3 max/make_help.py                               # regenerate the help patch
 ```
 
 ## License
 
-MIT; see [LICENSE](LICENSE). CHIMERA is © 2026 Jameson Hodge.
+MIT; see [LICENSE](LICENSE). CHIMERA is © 2026 Jameson Hodge; chimera~ is © 2026 Eric Singer.
