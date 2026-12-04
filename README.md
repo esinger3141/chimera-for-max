@@ -1,5 +1,12 @@
 # CHIMERA
 
+> **This fork adds `chimera~`, a Max object.**
+> chimera~ [https://github.com/esinger3141/chimera-vocal-synth](https://github.com/esinger3141/chimera-vocal-synth)
+> Derived by Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)
+>
+> The ready-to-install Max package and its instructions are in [max/chimera](max/chimera/README.md).
+> The rest of this README describes the original CHIMERA.
+
 A physical-modeling voice synthesizer in the browser. Every sound comes from a simulated
 airway (lungs, vocal folds or syrinx, a branched vocal tract, lips, nose), not from samples.
 The engine is Rust, compiled to WebAssembly for an AudioWorklet; the same code runs natively
