@@ -240,6 +240,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "chimera-max"
+version = "0.2.1"
+dependencies = [
+ "chimera",
+ "flate2",
+]
+
+[[package]]
 name = "chimera-plugin"
 version = "0.2.1"
 dependencies = [
