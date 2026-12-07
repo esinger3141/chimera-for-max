@@ -1,7 +1,7 @@
 # chimera~ for Max
 
 chimera~ [https://github.com/esinger3141/chimera-vocal-synth](https://github.com/esinger3141/chimera-vocal-synth)
-Derived by Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)
+Ported by Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)
 
 `chimera~` is a physical-modeling voice for Max. It simulates an airway (lungs, vocal folds,
 tongue, lips and nose) that speaks, sings and holds vowels in real time.

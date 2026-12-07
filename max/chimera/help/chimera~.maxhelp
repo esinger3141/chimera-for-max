@@ -276,7 +276,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Derived by Eric Singer from CHIMERA by Jameson Hodge",
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -1660,7 +1660,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Derived by Eric Singer from CHIMERA by Jameson Hodge",
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -3062,7 +3062,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Derived by Eric Singer from CHIMERA by Jameson Hodge",
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -5471,7 +5471,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Derived by Eric Singer from CHIMERA by Jameson Hodge",
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -8877,7 +8877,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Derived by Eric Singer from CHIMERA by Jameson Hodge",
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -10487,7 +10487,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Derived by Eric Singer from CHIMERA by Jameson Hodge",
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -11515,7 +11515,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Derived by Eric Singer from CHIMERA by Jameson Hodge",
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
          "fontsize": 12.0,
          "textcolor": [
           0.94,

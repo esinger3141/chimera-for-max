@@ -16,7 +16,7 @@ DESCRIPTION = (
     "speaks, sings and holds vowels in real time. Sound from the left outlet, the 2D head as a "
     "Jitter matrix from the middle one, every parameter that changes from the right."
 )
-CREDIT = "Derived by Eric Singer from CHIMERA by Jameson Hodge"
+CREDIT = "Ported by Eric Singer from CHIMERA by Jameson Hodge"
 
 W, H = 840, 660
 BANNER_H = 118
