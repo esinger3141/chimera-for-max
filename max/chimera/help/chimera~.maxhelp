@@ -193,7 +193,7 @@
           "",
           "int"
          ],
-         "text": "https://github.com/esinger3141/chimera-vocal-synth",
+         "text": "https://github.com/esinger3141/chimera-for-max",
          "fontsize": 12.0,
          "bgcolor": [
           0.075,
@@ -259,7 +259,7 @@
          "outlettype": [
           ""
          ],
-         "text": ";max launchbrowser https://github.com/esinger3141/chimera-vocal-synth",
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
          "hidden": 1
         }
        },
@@ -1577,7 +1577,7 @@
           "",
           "int"
          ],
-         "text": "https://github.com/esinger3141/chimera-vocal-synth",
+         "text": "https://github.com/esinger3141/chimera-for-max",
          "fontsize": 12.0,
          "bgcolor": [
           0.075,
@@ -1643,7 +1643,7 @@
          "outlettype": [
           ""
          ],
-         "text": ";max launchbrowser https://github.com/esinger3141/chimera-vocal-synth",
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
          "hidden": 1
         }
        },
@@ -2979,7 +2979,7 @@
           "",
           "int"
          ],
-         "text": "https://github.com/esinger3141/chimera-vocal-synth",
+         "text": "https://github.com/esinger3141/chimera-for-max",
          "fontsize": 12.0,
          "bgcolor": [
           0.075,
@@ -3045,7 +3045,7 @@
          "outlettype": [
           ""
          ],
-         "text": ";max launchbrowser https://github.com/esinger3141/chimera-vocal-synth",
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
          "hidden": 1
         }
        },
@@ -5388,7 +5388,7 @@
           "",
           "int"
          ],
-         "text": "https://github.com/esinger3141/chimera-vocal-synth",
+         "text": "https://github.com/esinger3141/chimera-for-max",
          "fontsize": 12.0,
          "bgcolor": [
           0.075,
@@ -5454,7 +5454,7 @@
          "outlettype": [
           ""
          ],
-         "text": ";max launchbrowser https://github.com/esinger3141/chimera-vocal-synth",
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
          "hidden": 1
         }
        },
@@ -8794,7 +8794,7 @@
           "",
           "int"
          ],
-         "text": "https://github.com/esinger3141/chimera-vocal-synth",
+         "text": "https://github.com/esinger3141/chimera-for-max",
          "fontsize": 12.0,
          "bgcolor": [
           0.075,
@@ -8860,7 +8860,7 @@
          "outlettype": [
           ""
          ],
-         "text": ";max launchbrowser https://github.com/esinger3141/chimera-vocal-synth",
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
          "hidden": 1
         }
        },
@@ -10404,7 +10404,7 @@
           "",
           "int"
          ],
-         "text": "https://github.com/esinger3141/chimera-vocal-synth",
+         "text": "https://github.com/esinger3141/chimera-for-max",
          "fontsize": 12.0,
          "bgcolor": [
           0.075,
@@ -10470,7 +10470,7 @@
          "outlettype": [
           ""
          ],
-         "text": ";max launchbrowser https://github.com/esinger3141/chimera-vocal-synth",
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
          "hidden": 1
         }
        },
@@ -11432,7 +11432,7 @@
           "",
           "int"
          ],
-         "text": "https://github.com/esinger3141/chimera-vocal-synth",
+         "text": "https://github.com/esinger3141/chimera-for-max",
          "fontsize": 12.0,
          "bgcolor": [
           0.075,
@@ -11498,7 +11498,7 @@
          "outlettype": [
           ""
          ],
-         "text": ";max launchbrowser https://github.com/esinger3141/chimera-vocal-synth",
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
          "hidden": 1
         }
        },

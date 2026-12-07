@@ -1,6 +1,6 @@
 # chimera~ for Max
 
-chimera~ [https://github.com/esinger3141/chimera-vocal-synth](https://github.com/esinger3141/chimera-vocal-synth)
+chimera~ [https://github.com/esinger3141/chimera-for-max](https://github.com/esinger3141/chimera-for-max)
 Ported by Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)
 
 `chimera~` is a physical-modeling voice for Max. It simulates an airway (lungs, vocal folds,
@@ -25,7 +25,7 @@ This folder is a Max package: the object, its help patch, and this README.
 1. Get this folder (`max/chimera` in the repository). Either:
    - download the repository: **Code → Download ZIP** on GitHub, unzip it, and find
      `max/chimera`; or
-   - clone it: `git clone https://github.com/esinger3141/chimera-vocal-synth.git`.
+   - clone it: `git clone https://github.com/esinger3141/chimera-for-max.git`.
 2. Quit Max.
 3. Copy the `chimera` folder into Max's Packages folder:
    - Mac: `~/Documents/Max 9/Packages/`, so that you have

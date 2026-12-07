@@ -4,7 +4,7 @@
 	"version" : "0.2.1",
 	"author" : "Eric Singer, from CHIMERA by Jameson Hodge",
 	"description" : "chimera~: a physical-modeling voice that speaks, sings and holds vowels, with a 2D head for Jitter.",
-	"website" : "https://github.com/esinger3141/chimera-vocal-synth",
+	"website" : "https://github.com/esinger3141/chimera-for-max",
 	"max_version_min" : "9.0",
 	"os" : {
 		"macintosh" : {

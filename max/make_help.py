@@ -9,7 +9,7 @@ its outlets go out as ---video and ---params (--- is unique to each open copy of
 import json
 import os
 
-REPO = "https://github.com/esinger3141/chimera-vocal-synth"
+REPO = "https://github.com/esinger3141/chimera-for-max"
 ORIGINAL = "https://github.com/jamesondh/chimera-vocal-synth"
 DESCRIPTION = (
     "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that "

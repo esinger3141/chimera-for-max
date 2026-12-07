@@ -478,7 +478,7 @@ void ext_main(void* r)
 
     class_dspinit(c);
     class_register(CLASS_BOX, c);
-    post("chimera~ https://github.com/esinger3141/chimera-vocal-synth");
+    post("chimera~ https://github.com/esinger3141/chimera-for-max");
     post("Ported by Eric Singer from CHIMERA by Jameson Hodge https://github.com/jamesondh/chimera-vocal-synth");
     /* read the pronouncing dictionary now, not on the first "speak" */
     chimera_max_warm();

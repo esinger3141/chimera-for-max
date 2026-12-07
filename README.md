@@ -1,8 +1,8 @@
 # CHIMERA
 
 > **This fork adds `chimera~`, a Max object.**
-> chimera~ [https://github.com/esinger3141/chimera-vocal-synth](https://github.com/esinger3141/chimera-vocal-synth)
-> Ported by Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)
+> chimera~ [https://github.com/esinger3141/chimera-for-max](https://github.com/esinger3141/chimera-for-max)
+> (c) 2026 Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)
 >
 > The ready-to-install Max package and its instructions are in [max/chimera](max/chimera/README.md).
 > The rest of this README describes the original CHIMERA.
