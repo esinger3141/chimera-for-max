@@ -1,0 +1,48 @@
+name: Bug report (chimera~ in Max)
+description: Something in chimera~ doesn't work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: max-window
+    attributes:
+      label: The Max window
+      description: Paste anything chimera~ posted, especially errors (and the "chimera~ v…" line it posts when it loads).
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: chimera~ version
+      description: Send chimera~ the message `version`, or look in the Max window when it loads.
+      placeholder: v0.1 beta
+    validations:
+      required: true
+  - type: input
+    id: max
+    attributes:
+      label: Max version
+      placeholder: Max 9.0.5
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS, Apple silicon
+        - macOS, Intel
+        - Windows
+    validations:
+      required: true
+  - type: textarea
+    id: patch
+    attributes:
+      label: A patch that shows it
+      description: Optional. Select the objects in Max, choose Edit → Copy Compressed, and paste here.
+      render: text

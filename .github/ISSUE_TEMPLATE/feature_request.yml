@@ -1,0 +1,16 @@
+name: Idea or request
+description: Something chimera~ could do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like
+      description: What you want to do in Max, and how chimera~ could help.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it's for
+      description: Optional. The piece, patch or performance it would help with.

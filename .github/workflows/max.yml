@@ -1,0 +1,58 @@
+name: max
+
+# chimera~ on every pull request and on main: the engine's C interface and 2D head tested on
+# macOS, then the Max object built (universal) against the public Max SDK, to show it still
+# compiles and links. The Windows object isn't built here (mingw-w64 is a 1.5 GB install).
+on:
+  pull_request:
+    paths:
+      - "max/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/max.yml"
+  push:
+    branches: [main]
+    paths:
+      - "max/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/max.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: max-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  max:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: The Max SDK (pinned)
+        run: |
+          git clone https://github.com/Cycling74/max-sdk-base.git "$RUNNER_TEMP/max-sdk-base"
+          git -C "$RUNNER_TEMP/max-sdk-base" checkout c03a292
+
+      - name: Tests
+        run: cargo test -p chimera-max
+
+      - name: Build chimera~.mxo
+        run: MAX_SDK="$RUNNER_TEMP/max-sdk-base" max/build.sh
+
+      - name: The help patch is what make_help.py writes
+        run: |
+          python3 max/make_help.py
+          git diff --exit-code max/chimera/help

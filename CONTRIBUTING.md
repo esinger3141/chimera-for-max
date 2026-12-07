@@ -1,5 +1,32 @@
 # Contributing
 
+## chimera-for-max
+
+This repository is chimera~, CHIMERA ported to Max as an object, and it welcomes contributors.
+Its own work lives in `max/` (the Max shell, the build script, the help generator and the package)
+and `crates/chimera-max/` (the engine's C interface and the 2D head). Everything else is the
+original CHIMERA, kept in step with [jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth).
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/esinger3141/chimera-for-max/issues/new/choose).
+  For a bug, say your Max version and system, and paste what the Max window says.
+- **To change something:** fork this repository, make a branch, and open a pull request against
+  `main`. Every change to `main` goes through a pull request, and the maintainer (Eric Singer)
+  merges.
+- **Build and check** (macOS; see [max/chimera/README.md](max/chimera/README.md) for the tools):
+  `cargo test -p chimera-max`, then `max/build.sh --install` and try it in Max. If you change the
+  object, run `max/build.sh --package` and commit the rebuilt `max/chimera/externals`; if you
+  change the help, edit `max/make_help.py` and run it, never the patch itself.
+- **Changes to the voice itself** (the engine in `crates/chimera/`, the web app, the plugin) help
+  everyone more as pull requests to the original project, under the guide below; this repository
+  then takes them in from there.
+- **Testers on Windows and on Intel Macs are especially welcome:** neither build has been tried
+  in Max yet.
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md); report problems to
+chimera@ericsinger.com.
+
+The rest of this guide is the original project's, and applies here too.
+
 PRs are welcome, and most of them here are written with coding agents. This page is for you and
 your agent; [AGENTS.md](AGENTS.md) holds the rules for the code itself.
 
