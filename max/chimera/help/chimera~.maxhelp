@@ -113,13 +113,13 @@
          "patching_rect": [
           160.0,
           14.0,
-          520.0,
+          560.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "a physical-modeling voice, with a 2D head for Jitter",
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
          "fontsize": 14.0,
          "textcolor": [
           0.94,
@@ -251,7 +251,7 @@
          "patching_rect": [
           78.0,
           84.0,
-          510.8,
+          482.0,
           22.0
          ],
          "numinlets": 2,
@@ -1497,13 +1497,13 @@
          "patching_rect": [
           160.0,
           14.0,
-          520.0,
+          560.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "a physical-modeling voice, with a 2D head for Jitter",
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
          "fontsize": 14.0,
          "textcolor": [
           0.94,
@@ -1635,7 +1635,7 @@
          "patching_rect": [
           78.0,
           84.0,
-          510.8,
+          482.0,
           22.0
          ],
          "numinlets": 2,
@@ -2899,13 +2899,13 @@
          "patching_rect": [
           160.0,
           14.0,
-          520.0,
+          560.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "a physical-modeling voice, with a 2D head for Jitter",
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
          "fontsize": 14.0,
          "textcolor": [
           0.94,
@@ -3037,7 +3037,7 @@
          "patching_rect": [
           78.0,
           84.0,
-          510.8,
+          482.0,
           22.0
          ],
          "numinlets": 2,
@@ -5308,13 +5308,13 @@
          "patching_rect": [
           160.0,
           14.0,
-          520.0,
+          560.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "a physical-modeling voice, with a 2D head for Jitter",
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
          "fontsize": 14.0,
          "textcolor": [
           0.94,
@@ -5446,7 +5446,7 @@
          "patching_rect": [
           78.0,
           84.0,
-          510.8,
+          482.0,
           22.0
          ],
          "numinlets": 2,
@@ -8714,13 +8714,13 @@
          "patching_rect": [
           160.0,
           14.0,
-          520.0,
+          560.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "a physical-modeling voice, with a 2D head for Jitter",
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
          "fontsize": 14.0,
          "textcolor": [
           0.94,
@@ -8852,7 +8852,7 @@
          "patching_rect": [
           78.0,
           84.0,
-          510.8,
+          482.0,
           22.0
          ],
          "numinlets": 2,
@@ -10324,13 +10324,13 @@
          "patching_rect": [
           160.0,
           14.0,
-          520.0,
+          560.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "a physical-modeling voice, with a 2D head for Jitter",
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
          "fontsize": 14.0,
          "textcolor": [
           0.94,
@@ -10462,7 +10462,7 @@
          "patching_rect": [
           78.0,
           84.0,
-          510.8,
+          482.0,
           22.0
          ],
          "numinlets": 2,
@@ -11352,13 +11352,13 @@
          "patching_rect": [
           160.0,
           14.0,
-          520.0,
+          560.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "a physical-modeling voice, with a 2D head for Jitter",
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
          "fontsize": 14.0,
          "textcolor": [
           0.94,
@@ -11490,7 +11490,7 @@
          "patching_rect": [
           78.0,
           84.0,
-          510.8,
+          482.0,
           22.0
          ],
          "numinlets": 2,

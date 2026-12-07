@@ -29,6 +29,11 @@ use chimera::voice::human_voice::{SourcePatch, VoiceTelemetry};
 pub const SOURCE_NAMES: [&str; 12] = ["f0", "glide", "pressure", "breathiness", "tension", "fry", "roughness", "vibratoDepth", "vibratoRate", "drift", "voiced", "brightness"];
 
 /// Posted by the `help` message.
+/// The release, from max/VERSION ("0.1 beta" → "v0.1 beta"): the help's first line and `version`.
+pub fn version() -> String {
+    format!("v{}", include_str!("../../../max/VERSION").trim())
+}
+
 pub const PARAMS_HELP: &str = "chimera~ messages:
   articulators (target; each glides there at its own speed):
     jaw -0.1..2.6 cm | tbX 1..4.8 | tbY 4.8..9.2 (tongue body, cm) | ttX 3.5..8 | ttY 5..10.8 (tongue tip, cm)
@@ -55,7 +60,7 @@ pub const PARAMS_HELP: &str = "chimera~ messages:
     window isn't the matrix's size); shift-drag the lips to spread them; tipFree 1 frees the tip
   changes: every parameter that changes comes out of the rightmost outlet as <name> <value>
     (body <female> <child>); dump sends them all
-  help";
+  help | version (post the release)";
 
 /// What the performer has set, kept so a rebuilt engine (new sample rate) sounds the same, and
 /// so every change can be reported once.
@@ -493,7 +498,8 @@ impl Chimera {
                 };
                 self.set_body(body);
             }
-            "help" | "params" => return Ok(Some(PARAMS_HELP.to_string())),
+            "help" | "params" => return Ok(Some(PARAMS_HELP.replacen("chimera~", &format!("chimera~ {}", version()), 1))),
+            "version" => return Ok(Some(format!("chimera~ {}", version()))),
             _ => return Err(format!("chimera~: no message '{sel}' (send 'help')")),
         }
         Ok(None)

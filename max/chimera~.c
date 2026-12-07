@@ -32,6 +32,11 @@ extern void chimera_max_warm(void);
 extern const char* chimera_max_text(ChimeraHandle* h);
 extern const char* chimera_max_take_changes(ChimeraHandle* h);
 
+/* max/VERSION, passed in by max/build.sh */
+#ifndef CHIMERA_MAX_VERSION
+#define CHIMERA_MAX_VERSION "(unversioned build)"
+#endif
+
 #define MAX_ARGS 64
 #define TEXT_CAP 1024
 
@@ -478,7 +483,7 @@ void ext_main(void* r)
 
     class_dspinit(c);
     class_register(CLASS_BOX, c);
-    post("chimera~ https://github.com/esinger3141/chimera-for-max");
+    post("chimera~ " CHIMERA_MAX_VERSION " https://github.com/esinger3141/chimera-for-max");
     post("Ported by Eric Singer from CHIMERA by Jameson Hodge https://github.com/jamesondh/chimera-vocal-synth");
     /* read the pronouncing dictionary now, not on the first "speak" */
     chimera_max_warm();

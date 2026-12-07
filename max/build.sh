@@ -17,7 +17,11 @@ SDK=${MAX_SDK:-$HOME/Documents/max-sdk/max-sdk-base}
 C74="$SDK/c74support"
 OUT="$ROOT/target/max"
 BUNDLE="$OUT/chimera~.mxo"
-VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/Cargo.toml" | head -1)
+# max/VERSION ("0.1 beta"): shown as v0.1 beta; its number (0.1) is the bundle's and the DLL's version
+VERSION=$(head -1 "$ROOT/max/VERSION")
+NUMBER=${VERSION%% *}
+MAJOR=${NUMBER%%.*}
+MINOR=${NUMBER#*.}
 
 if [ ! -d "$C74/max-includes" ]; then
     echo "Max SDK not found at $SDK (set MAX_SDK)" >&2
@@ -34,7 +38,7 @@ lipo -create "$ROOT/target/aarch64-apple-darwin/plugin/libchimera_max.a" "$ROOT/
 
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS"
-clang -O2 -bundle -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
+clang -O2 -bundle -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 -DCHIMERA_MAX_VERSION="\"v$VERSION\"" \
     -I"$C74" -I"$C74/max-includes" -I"$C74/msp-includes" -I"$C74/jit-includes" \
     -F"$C74/max-includes" -F"$C74/msp-includes" -F"$C74/jit-includes" \
     -Wl,-undefined,dynamic_lookup -Wl,-exported_symbol,_ext_main -Wl,-dead_strip \
@@ -54,7 +58,7 @@ cat > "$BUNDLE/Contents/Info.plist" <<EOF
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundlePackageType</key><string>iLaX</string>
 	<key>CFBundleSignature</key><string>max2</string>
-	<key>CFBundleVersion</key><string>$VERSION</string>
+	<key>CFBundleVersion</key><string>$NUMBER</string>
 	<key>CFBundleShortVersionString</key><string>$VERSION</string>
 	<key>CSResourcesFileMapped</key><true/>
 </dict>
@@ -71,10 +75,35 @@ if command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1; then
     CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
         cargo build --manifest-path "$ROOT/Cargo.toml" -p chimera-max --profile plugin --target x86_64-pc-windows-gnu
     # the SDK's headers warn about themselves under gcc (multi-character constants; C74DebugBreak redefined, which no flag silences)
-    x86_64-w64-mingw32-gcc -O2 -shared -DWIN_VERSION -DWIN_EXT_VERSION -D_CRT_SECURE_NO_WARNINGS \
+    # the version in Properties → Details
+    cat > "$OUT/chimera.rc" <<RC
+1 VERSIONINFO
+FILEVERSION $MAJOR,$MINOR,0,0
+PRODUCTVERSION $MAJOR,$MINOR,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "chimera~ for Max"
+      VALUE "FileVersion", "$VERSION"
+      VALUE "ProductName", "chimera~"
+      VALUE "ProductVersion", "$VERSION"
+      VALUE "LegalCopyright", "(c) 2026 Jameson Hodge, (c) 2026 Eric Singer. MIT License."
+      VALUE "OriginalFilename", "chimera~.mxe64"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
+RC
+    x86_64-w64-mingw32-windres -O coff "$OUT/chimera.rc" -o "$OUT/chimera_rc.o"
+    x86_64-w64-mingw32-gcc -O2 -shared -DWIN_VERSION -DWIN_EXT_VERSION -D_CRT_SECURE_NO_WARNINGS -DCHIMERA_MAX_VERSION="\"v$VERSION\"" \
         -Wno-multichar \
         -I"$C74" -I"$C74/max-includes" -I"$C74/msp-includes" -I"$C74/jit-includes" \
-        "$ROOT/max/chimera~.c" "$ROOT/target/x86_64-pc-windows-gnu/plugin/libchimera_max.a" \
+        "$ROOT/max/chimera~.c" "$OUT/chimera_rc.o" "$ROOT/target/x86_64-pc-windows-gnu/plugin/libchimera_max.a" \
         "$C74/max-includes/x64/MaxAPI.lib" "$C74/msp-includes/x64/MaxAudio.lib" "$C74/jit-includes/x64/jitlib.lib" \
         -static -static-libgcc -s \
         -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization \

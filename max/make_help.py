@@ -16,6 +16,7 @@ DESCRIPTION = (
     "speaks, sings and holds vowels in real time. Sound from the left outlet, the 2D head as a "
     "Jitter matrix from the middle one, every parameter that changes from the right."
 )
+VERSION = "v" + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION")).read().strip()
 CREDIT = "Ported by Eric Singer from CHIMERA by Jameson Hodge"
 
 W, H = 840, 660
@@ -93,7 +94,7 @@ class Patch:
     def banner(self):
         self.box("panel", [0, 0, W, BANNER_H], None, 1, 0, [], bgcolor=BG, border=0, rounded=0, background=1)
         self.comment(14, 8, "chimera~", 200, 40, fontsize=30.0, fontface=1, textcolor=CYAN)
-        self.comment(160, 14, "a physical-modeling voice, with a 2D head for Jitter", 520, 20, fontsize=14.0, textcolor=WHITE)
+        self.comment(160, 14, VERSION + "  ·  a physical-modeling voice, with a 2D head for Jitter", 560, 20, fontsize=14.0, textcolor=WHITE)
         self.comment(14, 46, DESCRIPTION, W - 28, 36, fontsize=12.0, textcolor=WHITE)
         self.comment(14, 84, "chimera~", 66, 18, fontsize=12.0, fontface=1, textcolor=WHITE)
         self.link(78, 84, REPO, REPO, 330)

@@ -1,7 +1,7 @@
 {
 	"name" : "chimera",
 	"displayname" : "chimera~",
-	"version" : "0.2.1",
+	"version" : "0.1 beta",
 	"author" : "Eric Singer, from CHIMERA by Jameson Hodge",
 	"description" : "chimera~: a physical-modeling voice that speaks, sings and holds vowels, with a 2D head for Jitter.",
 	"website" : "https://github.com/esinger3141/chimera-for-max",

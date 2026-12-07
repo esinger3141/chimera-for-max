@@ -1,6 +1,6 @@
-# chimera~ for Max
+# chimera~ for Max (v0.1 beta)
 
-chimera~ [https://github.com/esinger3141/chimera-for-max](https://github.com/esinger3141/chimera-for-max)
+chimera~ v0.1 beta [https://github.com/esinger3141/chimera-for-max](https://github.com/esinger3141/chimera-for-max)
 Ported by Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)
 
 `chimera~` is a physical-modeling voice for Max. It simulates an airway (lungs, vocal folds,
@@ -69,7 +69,8 @@ The help patch has a tab for each topic:
 | beats | beatbox sounds |
 | outlet | the parameter outlet, `dump`, and control over OSC (`udpreceive`) |
 
-Send `help` to `chimera~` to print every message in the Max window.
+Send `help` to `chimera~` to print every message in the Max window, and `version` to print its
+release. To change the release, edit `max/VERSION` and rebuild.
 
 ## Build it yourself
 
