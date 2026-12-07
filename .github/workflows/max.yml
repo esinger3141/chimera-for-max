@@ -1,16 +1,12 @@
 name: max
 
-# chimera~ on every pull request and on main: the engine's C interface and 2D head tested on
+# chimera~ on every pull request, and on main when the object's code changes: the engine's C interface and 2D head tested on
 # macOS, then the Max object built (universal) against the public Max SDK, to show it still
 # compiles and links. The Windows object isn't built here (mingw-w64 is a 1.5 GB install).
+# Every pull request runs it, whatever it touches: it is a required check on main, and a required
+# check that never reports would hold the pull request forever.
 on:
   pull_request:
-    paths:
-      - "max/**"
-      - "crates/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - ".github/workflows/max.yml"
   push:
     branches: [main]
     paths:
