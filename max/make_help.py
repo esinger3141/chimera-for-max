@@ -73,7 +73,8 @@ class Patch:
             kw["maximum"] = hi
         return self.box("flonum", [x, y, w, 22], None, 1, 2, ["", "bang"], parameter_enable=0, **kw)
 
-    def wire(self, a, b, outlet=0, inlet=0, hidden=False):
+    def wire(self, a, b, outlet=0, inlet=0, hidden=True):
+        """Cords are hidden (the patch shows boxes only; unlock it to see them)."""
         line = {"source": [a, outlet], "destination": [b, inlet]}
         if hidden:
             line["hidden"] = 1
