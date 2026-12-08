@@ -3,7 +3,9 @@
 A patch that sings a MusicXML score: `xmlplayer` plays it, `chimera.xmlsing` turns what it
 sends into `chimera~`'s `lyric`, `word` and `sing` messages, and `chimera~` sings.
 
-1. Install both packages: `max/build.sh --install` and `xmlplayer-for-max/build.sh --install`.
+1. Install both packages: `max/build.sh --install` here, and `./build.sh --install` in
+   [xmlplayer-for-max](https://github.com/esinger3141/xmlplayer-for-max) (or copy its `package/`
+   folder into Max's Packages as `xmlplayer`).
 2. Open `chimera-test.maxpat`, turn audio on, click `play`.
 
 `chimera-song.musicxml` is an original tune that uses each feature: a word per note, a word

@@ -906,10 +906,9 @@ mod tests {
     }
 
     #[test]
-    fn the_sample_song_is_the_same_in_both_packages_and_the_test_folder() {
-        let song = include_str!("../../../max/chimera/help/chimera-song.musicxml");
-        assert_eq!(song, include_str!("../../../max/test/chimera-song.musicxml"));
-        assert_eq!(song, include_str!("../../../xmlplayer-for-max/package/help/xmlplayer-example.musicxml"));
+    fn the_sample_song_is_the_same_in_the_help_and_the_test_folder() {
+        // (xmlplayer-for-max's example is the same song too)
+        assert_eq!(include_str!("../../../max/chimera/help/chimera-song.musicxml"), include_str!("../../../max/test/chimera-song.musicxml"));
     }
 
     #[test]
