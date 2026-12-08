@@ -86,8 +86,8 @@ typedef struct _chimera {
     long laser_layer[10];
 } t_chimera;
 
-/* how often a speaking voice is checked for its next word, and a playing score for its next
-   note (ms): a note can sound this late */
+/* how often a speaking voice is checked for its next word, and a sung note for its next
+   syllable (ms): a syllable can sound this late */
 #define SPEECH_POLL_MS 2
 
 static t_class* chimera_class = NULL;
@@ -201,7 +201,7 @@ static void chimera_send(t_chimera* x, const char* sel, long argc, t_atom* argv)
     }
     unsigned code = chimera_max_message(x->engine, sel, nums, (size_t)n, text, full);
     chimera_output_changes(x);
-    /* speech or a score started (or is still going): follow it */
+    /* speech or singing started (or is still going): follow it */
     if (x->speech_clock && chimera_max_poll(x->engine)) {
         chimera_output_changes(x);
         clock_fdelay(x->speech_clock, SPEECH_POLL_MS);
@@ -227,48 +227,6 @@ static void chimera_send(t_chimera* x, const char* sel, long argc, t_atom* argv)
             }
         }
     }
-}
-
-/* read [file]: a MusicXML score to sing (no file: a dialog). Deferred: a dialog needs the
-   main thread. */
-static void chimera_doread(t_chimera* x, t_symbol* s, long argc, t_atom* argv)
-{
-    char name[MAX_PATH_CHARS];
-    char full[MAX_PATH_CHARS];
-    short vol = 0;
-    t_fourcc type = 0;
-    name[0] = 0;
-    if (argc > 0 && atom_gettype(argv) == A_SYM && atom_getsym(argv) != gensym("")) {
-        strncpy_zero(name, atom_getsym(argv)->s_name, MAX_PATH_CHARS);
-        if (locatefile_extended(name, &vol, &type, NULL, 0)) {
-            object_error((t_object*)x, "read: can't find %s", atom_getsym(argv)->s_name);
-            return;
-        }
-    } else if (open_dialog(name, &vol, &type, NULL, 0)) {
-        /* cancelled */
-        return;
-    }
-    if (path_toabsolutesystempath(vol, name, full) != MAX_ERR_NONE) {
-        object_error((t_object*)x, "read: can't open %s", name);
-        return;
-    }
-    t_atom a;
-    atom_setsym(&a, gensym(full));
-    chimera_send(x, "read", 1, &a);
-}
-
-static void chimera_read(t_chimera* x, t_symbol* s, long argc, t_atom* argv)
-{
-    defer(x, (method)chimera_doread, s, (short)argc, argv);
-}
-
-/* play [measure]: the score keeps time by the voice, which only moves while audio runs */
-static void chimera_play(t_chimera* x, t_symbol* s, long argc, t_atom* argv)
-{
-    if (!sys_getdspstate()) {
-        object_warn((t_object*)x, "play: audio is off: the score waits for it");
-    }
-    chimera_send(x, "play", argc, argv);
 }
 
 static void chimera_anything(t_chimera* x, t_symbol* s, long argc, t_atom* argv)
@@ -588,8 +546,6 @@ void ext_main(void* r)
     class_addmethod(c, (method)chimera_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)chimera_list, "list", A_GIMME, 0);
     class_addmethod(c, (method)chimera_bang, "bang", 0);
-    class_addmethod(c, (method)chimera_read, "read", A_GIMME, 0);
-    class_addmethod(c, (method)chimera_play, "play", A_GIMME, 0);
     class_addmethod(c, (method)chimera_dim, "dim", A_GIMME, 0);
     class_addmethod(c, (method)chimera_mouse, "mouse", A_GIMME, 0);
     class_addmethod(c, (method)chimera_mouse, "mouseidle", A_GIMME, 0);

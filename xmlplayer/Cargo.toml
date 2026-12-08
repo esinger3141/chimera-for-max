@@ -1,0 +1,14 @@
+[package]
+name = "xmlplayer"
+description = "Reads MusicXML and plays it as notes, controllers, raw MIDI and text (lyrics, staff text): the Rust side of the Max object xmlplayer"
+version = "0.1.0-beta"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+roxmltree = "0.20"
+zip = { version = "2", default-features = false, features = ["deflate"] }

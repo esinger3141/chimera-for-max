@@ -3280,7 +3280,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Sing a MusicXML score",
+         "text": "Sing a MusicXML score: xmlplayer into chimera.xmlsing",
          "fontface": 1,
          "fontsize": 14.0
         }
@@ -3293,21 +3293,43 @@
           15.0,
           156.0,
           410.0,
-          66.0
+          52.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "chimera~ reads the notes, rhythms, tempo and lyrics of a .musicxml, .xml or .mxl file (MuseScore: File > Export > MusicXML) and sings them by itself. Turn audio on (basic tab): the score keeps time by the voice."
+         "text": "xmlplayer (its own package) plays the score: notes, lyrics, staff text. chimera.xmlsing turns what it sends into chimera~'s lyric, word and sing messages. Turn audio on (basic tab)."
         }
        },
        {
         "box": {
          "id": "obj-16",
+         "maxclass": "newobj",
+         "patching_rect": [
+          15.0,
+          358.0,
+          200.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 5,
+         "outlettype": [
+          "list",
+          "list",
+          "int",
+          "",
+          "int"
+         ],
+         "text": "xmlplayer @part 1 @mono 1"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-17",
          "maxclass": "message",
          "patching_rect": [
           15.0,
-          228.0,
+          216.0,
           201.20000000000002,
           22.0
          ],
@@ -3321,27 +3343,11 @@
        },
        {
         "box": {
-         "id": "obj-17",
-         "maxclass": "comment",
-         "patching_rect": [
-          210.0,
-          230.0,
-          220.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "the sample, next to this help file"
-        }
-       },
-       {
-        "box": {
          "id": "obj-18",
          "maxclass": "message",
          "patching_rect": [
           15.0,
-          256.0,
+          242.0,
           42.8,
           22.0
          ],
@@ -3358,9 +3364,9 @@
          "id": "obj-19",
          "maxclass": "comment",
          "patching_rect": [
-          210.0,
-          258.0,
-          220.0,
+          225.0,
+          244.0,
+          120.0,
           20.0
          ],
          "numinlets": 1,
@@ -3375,7 +3381,7 @@
          "maxclass": "message",
          "patching_rect": [
           15.0,
-          284.0,
+          268.0,
           42.8,
           22.0
          ],
@@ -3390,26 +3396,10 @@
        {
         "box": {
          "id": "obj-21",
-         "maxclass": "comment",
-         "patching_rect": [
-          210.0,
-          286.0,
-          220.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "from the start"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-22",
          "maxclass": "message",
          "patching_rect": [
-          15.0,
-          312.0,
+          215.0,
+          268.0,
           57.2,
           22.0
          ],
@@ -3423,12 +3413,12 @@
        },
        {
         "box": {
-         "id": "obj-23",
+         "id": "obj-22",
          "maxclass": "comment",
          "patching_rect": [
-          210.0,
-          314.0,
-          220.0,
+          275.0,
+          270.0,
+          120.0,
           20.0
          ],
          "numinlets": 1,
@@ -3439,11 +3429,11 @@
        },
        {
         "box": {
-         "id": "obj-24",
+         "id": "obj-23",
          "maxclass": "message",
          "patching_rect": [
           15.0,
-          340.0,
+          294.0,
           42.8,
           22.0
          ],
@@ -3457,27 +3447,29 @@
        },
        {
         "box": {
-         "id": "obj-25",
-         "maxclass": "comment",
+         "id": "obj-24",
+         "maxclass": "newobj",
          "patching_rect": [
-          210.0,
-          342.0,
-          220.0,
-          20.0
+          15.0,
+          328.0,
+          95.0,
+          22.0
          ],
          "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": ""
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "prepend speed"
         }
        },
        {
         "box": {
-         "id": "obj-26",
+         "id": "obj-25",
          "maxclass": "flonum",
          "patching_rect": [
-          15.0,
-          374.0,
+          120.0,
+          328.0,
           62.0,
           22.0
          ],
@@ -3495,30 +3487,12 @@
        },
        {
         "box": {
-         "id": "obj-27",
-         "maxclass": "newobj",
-         "patching_rect": [
-          85.0,
-          374.0,
-          102.60000000000001,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend speed"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-28",
+         "id": "obj-26",
          "maxclass": "comment",
          "patching_rect": [
-          210.0,
-          376.0,
-          220.0,
+          190.0,
+          330.0,
+          200.0,
           20.0
          ],
          "numinlets": 1,
@@ -3529,133 +3503,61 @@
        },
        {
         "box": {
-         "id": "obj-29",
-         "maxclass": "message",
+         "id": "obj-27",
+         "maxclass": "newobj",
          "patching_rect": [
           15.0,
-          412.0,
-          57.2,
+          394.0,
+          200.0,
           22.0
          ],
-         "numinlets": 2,
+         "numinlets": 3,
          "numoutlets": 1,
          "outlettype": [
           ""
          ],
-         "text": "part 1"
+         "text": "chimera.xmlsing"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-28",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          424.0,
+          410.0,
+          52.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "@part 1: the first part sings (a choir score: pick the part). @mono 1: one note at a time, as a voice sings. chimera.xmlsing 2 would sing only MIDI channel 2."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-29",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          482.0,
+          410.0,
+          66.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "A note with no lyric carries the vowel before it on to its pitch. A note whose lyric has several syllables (\"beautiful\", \"good-night\") sings them all within the note. A word over several notes (hel- lo) is read whole, so it sounds as the dictionary says it."
         }
        },
        {
         "box": {
          "id": "obj-30",
-         "maxclass": "message",
-         "patching_rect": [
-          85.0,
-          412.0,
-          57.2,
-          22.0
-         ],
-         "numinlets": 2,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "part 2"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-31",
-         "maxclass": "message",
-         "patching_rect": [
-          155.0,
-          412.0,
-          64.4,
-          22.0
-         ],
-         "numinlets": 2,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "verse 1"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-32",
-         "maxclass": "message",
-         "patching_rect": [
-          225.0,
-          412.0,
-          64.4,
-          22.0
-         ],
-         "numinlets": 2,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "verse 2"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-33",
-         "maxclass": "comment",
-         "patching_rect": [
-          15.0,
-          440.0,
-          410.0,
-          36.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "part: which part sings (default: the first with lyrics). verse: which line of lyrics."
-        }
-       },
-       {
-        "box": {
-         "id": "obj-34",
          "maxclass": "comment",
          "patching_rect": [
           450.0,
           132.0,
-          340.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "Lyrics",
-         "fontface": 1,
-         "fontsize": 14.0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-35",
-         "maxclass": "comment",
-         "patching_rect": [
-          450.0,
-          156.0,
-          360.0,
-          96.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "One syllable a note, as notation writes them (hel- lo), or whole words. A note with no lyric carries the vowel before it to its pitch. A note whose lyric has several syllables (\"beautiful\", \"good-night\") sings them all within the note. Ties make one long note; notes without a rest between them are sung legato."
-        }
-       },
-       {
-        "box": {
-         "id": "obj-36",
-         "maxclass": "comment",
-         "patching_rect": [
-          450.0,
-          260.0,
           340.0,
           22.0
          ],
@@ -3669,63 +3571,61 @@
        },
        {
         "box": {
-         "id": "obj-37",
+         "id": "obj-31",
          "maxclass": "comment",
          "patching_rect": [
           450.0,
-          284.0,
+          156.0,
           360.0,
-          140.0
+          110.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Staff text that names parameters sets them where it stands: jaw 1.2 breathiness 0.4. Any message name with a number works (voice and mouth tabs); other text (dolce, Allegro) is ignored. In the file it is <direction><direction-type><words>jaw 1.2</words>... before the note. While a vowel is sung the lyric shapes the mouth: jaw, tongue and lips move only a little; the voice's settings (breathiness, tension, brightness...) and vibratoDepth apply fully."
+         "text": "Staff text such as jaw 1.2 breathiness 0.4 comes out of xmlplayer as param jaw 1.2 and param breathiness 0.4, which chimera.xmlsing sends on as jaw 1.2 and breathiness 0.4: any message name with a number (voice and mouth tabs). Other text (dolce) is left alone. In the file: <direction><direction-type><words>jaw 1.2</words>... before the note."
         }
        },
        {
         "box": {
-         "id": "obj-38",
+         "id": "obj-32",
          "maxclass": "comment",
          "patching_rect": [
           450.0,
-          432.0,
+          272.0,
+          360.0,
+          66.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "While a vowel is sung the lyric shapes the mouth: jaw, tongue and lips move only a little. The voice's settings (breathiness, tension, brightness...) and vibratoDepth apply fully."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-33",
+         "maxclass": "comment",
+         "patching_rect": [
+          450.0,
+          352.0,
           340.0,
           22.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "As it plays (third outlet)",
+         "text": "As it plays",
          "fontface": 1,
          "fontsize": 14.0
         }
        },
        {
         "box": {
-         "id": "obj-39",
+         "id": "obj-34",
          "maxclass": "newobj",
          "patching_rect": [
           450.0,
-          458.0,
-          88.2,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "r ---params"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-40",
-         "maxclass": "newobj",
-         "patching_rect": [
-          450.0,
-          486.0,
+          380.0,
           180.0,
           22.0
          ],
@@ -3737,16 +3637,16 @@
           "",
           ""
          ],
-         "text": "route playing measure word"
+         "text": "route playing measure lyric"
         }
        },
        {
         "box": {
-         "id": "obj-41",
+         "id": "obj-35",
          "maxclass": "toggle",
          "patching_rect": [
           450.0,
-          516.0,
+          410.0,
           22.0,
           22.0
          ],
@@ -3760,11 +3660,11 @@
        },
        {
         "box": {
-         "id": "obj-42",
+         "id": "obj-36",
          "maxclass": "comment",
          "patching_rect": [
           476.0,
-          518.0,
+          412.0,
           60.0,
           20.0
          ],
@@ -3776,11 +3676,11 @@
        },
        {
         "box": {
-         "id": "obj-43",
+         "id": "obj-37",
          "maxclass": "newobj",
          "patching_rect": [
           450.0,
-          546.0,
+          440.0,
           80.0,
           22.0
          ],
@@ -3794,12 +3694,12 @@
        },
        {
         "box": {
-         "id": "obj-44",
+         "id": "obj-38",
          "maxclass": "message",
          "patching_rect": [
           540.0,
-          546.0,
-          120.0,
+          440.0,
+          140.0,
           22.0
          ],
          "numinlets": 2,
@@ -3812,11 +3712,11 @@
        },
        {
         "box": {
-         "id": "obj-45",
+         "id": "obj-39",
          "maxclass": "comment",
          "patching_rect": [
-          670.0,
-          548.0,
+          690.0,
+          442.0,
           80.0,
           20.0
          ],
@@ -3828,11 +3728,11 @@
        },
        {
         "box": {
-         "id": "obj-46",
+         "id": "obj-40",
          "maxclass": "newobj",
          "patching_rect": [
           450.0,
-          574.0,
+          468.0,
           80.0,
           22.0
          ],
@@ -3846,12 +3746,12 @@
        },
        {
         "box": {
-         "id": "obj-47",
+         "id": "obj-41",
          "maxclass": "message",
          "patching_rect": [
           540.0,
-          574.0,
-          120.0,
+          468.0,
+          140.0,
           22.0
          ],
          "numinlets": 2,
@@ -3864,18 +3764,34 @@
        },
        {
         "box": {
-         "id": "obj-48",
+         "id": "obj-42",
          "maxclass": "comment",
          "patching_rect": [
-          670.0,
-          576.0,
+          690.0,
+          470.0,
           80.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "word"
+         "text": "lyric"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-43",
+         "maxclass": "comment",
+         "patching_rect": [
+          450.0,
+          500.0,
+          360.0,
+          52.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "chimera~ itself takes lyric, word and sing from anything: a keyboard can sing a line of lyrics, one syllable a key (send lyric before each sing)."
         }
        }
       ],
@@ -3935,11 +3851,11 @@
        {
         "patchline": {
          "source": [
-          "obj-16",
+          "obj-17",
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-16",
           0
          ],
          "hidden": 1
@@ -3952,7 +3868,7 @@
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-16",
           0
          ],
          "hidden": 1
@@ -3965,7 +3881,7 @@
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-16",
           0
          ],
          "hidden": 1
@@ -3974,11 +3890,37 @@
        {
         "patchline": {
          "source": [
-          "obj-22",
+          "obj-21",
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-16",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-23",
+          0
+         ],
+         "destination": [
+          "obj-16",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-25",
+          0
+         ],
+         "destination": [
+          "obj-24",
           0
          ],
          "hidden": 1
@@ -3991,7 +3933,7 @@
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-16",
           0
          ],
          "hidden": 1
@@ -4000,7 +3942,7 @@
        {
         "patchline": {
          "source": [
-          "obj-26",
+          "obj-16",
           0
          ],
          "destination": [
@@ -4013,6 +3955,32 @@
        {
         "patchline": {
          "source": [
+          "obj-16",
+          3
+         ],
+         "destination": [
+          "obj-27",
+          1
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-16",
+          4
+         ],
+         "destination": [
+          "obj-27",
+          2
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
           "obj-27",
           0
          ],
@@ -4026,11 +3994,11 @@
        {
         "patchline": {
          "source": [
-          "obj-29",
-          0
+          "obj-16",
+          3
          ],
          "destination": [
-          "obj-13",
+          "obj-34",
           0
          ],
          "hidden": 1
@@ -4039,11 +4007,11 @@
        {
         "patchline": {
          "source": [
-          "obj-30",
+          "obj-34",
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-35",
           0
          ],
          "hidden": 1
@@ -4052,11 +4020,11 @@
        {
         "patchline": {
          "source": [
-          "obj-31",
-          0
+          "obj-34",
+          1
          ],
          "destination": [
-          "obj-13",
+          "obj-37",
           0
          ],
          "hidden": 1
@@ -4065,11 +4033,11 @@
        {
         "patchline": {
          "source": [
-          "obj-32",
+          "obj-37",
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-38",
           0
          ],
          "hidden": 1
@@ -4078,8 +4046,8 @@
        {
         "patchline": {
          "source": [
-          "obj-39",
-          0
+          "obj-34",
+          2
          ],
          "destination": [
           "obj-40",
@@ -4096,58 +4064,6 @@
          ],
          "destination": [
           "obj-41",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-40",
-          1
-         ],
-         "destination": [
-          "obj-43",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-43",
-          0
-         ],
-         "destination": [
-          "obj-44",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-40",
-          2
-         ],
-         "destination": [
-          "obj-46",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-46",
-          0
-         ],
-         "destination": [
-          "obj-47",
           0
          ],
          "hidden": 1

@@ -1,0 +1,20 @@
+{
+	"name" : "xmlplayer",
+	"displayname" : "xmlplayer",
+	"version" : "0.1 beta",
+	"author" : "Eric Singer",
+	"description" : "xmlplayer: plays MusicXML scores in Max as notes, controllers, raw MIDI, and text (lyrics, staff text, measures).",
+	"website" : "https://github.com/esinger3141/chimera-for-max/tree/main/xmlplayer",
+	"max_version_min" : "9.0",
+	"os" : {
+		"macintosh" : {
+			"platform" : [ "aarch64", "x64" ],
+			"min_version" : "11.0"
+		},
+		"windows" : {
+			"platform" : [ "x64" ],
+			"min_version" : "10"
+		}
+	},
+	"tags" : [ "musicxml", "score", "midi", "lyrics", "sequencer" ]
+}

@@ -318,56 +318,102 @@ def score():
     p = Patch()
     p.banner()
     s = sender(p, 15, TOP + 470)
-    p.title(15, TOP, "Sing a MusicXML score")
-    p.comment(15, TOP + 24, "chimera~ reads the notes, rhythms, tempo and lyrics of a .musicxml, .xml or .mxl file "
-              "(MuseScore: File > Export > MusicXML) and sings them by itself. Turn audio on (basic tab): "
-              "the score keeps time by the voice.", 410, 66)
-    y = TOP + 96
-    for t, what in [("read chimera-song.musicxml", "the sample, next to this help file"),
-                    ("read", "choose a file"),
-                    ("play", "from the start"),
-                    ("play 3", "from measure 3"),
-                    ("stop", "")]:
-        p.wire(p.msg(15, y, t), s)
-        p.comment(210, y + 2, what, 220)
-        y += 28
-    f = p.flonum(15, y + 6, 0.25, 4.0)
-    pr = p.obj(85, y + 6, "prepend speed")
-    p.wire(f, pr)
-    p.wire(pr, s)
-    p.comment(210, y + 8, "speed: 1 the written tempo", 220)
-    y += 44
-    for i, t in enumerate(["part 1", "part 2", "verse 1", "verse 2"]):
-        p.wire(p.msg(15 + i * 70, y, t), s)
-    p.comment(15, y + 28, "part: which part sings (default: the first with lyrics). verse: which line of lyrics.", 410, 36)
+    p.title(15, TOP, "Sing a MusicXML score: xmlplayer into chimera.xmlsing")
+    p.comment(15, TOP + 24, "xmlplayer (its own package) plays the score: notes, lyrics, staff text. chimera.xmlsing "
+              "turns what it sends into chimera~'s lyric, word and sing messages. Turn audio on (basic tab).", 410, 52)
+    xp = p.obj(15, TOP + 226, "xmlplayer @part 1 @mono 1", w=200, ins=1, outs=5, types=["list", "list", "int", "", "int"])
+    y = TOP + 84
+    for i, (t, what) in enumerate([("read chimera-song.musicxml", ""), ("read", "choose a file"),
+                                   ("play", ""), ("play 3", "from measure 3"), ("stop", "")]):
+        m = p.msg(15 + (i % 2) * 200 if i > 1 else 15, y, t)
+        p.wire(m, xp)
+        if what:
+            p.comment(225 if i < 2 else 15 + (i % 2) * 200 + 60, y + 2, what, 120)
+        if i != 2:
+            y += 26
+    sp = p.obj(15, TOP + 196, "prepend speed", w=95)
+    f = p.flonum(120, TOP + 196, 0.25, 4.0)
+    p.wire(f, sp)
+    p.wire(sp, xp)
+    p.comment(190, TOP + 198, "speed: 1 the written tempo", 200)
+    xs = p.obj(15, TOP + 262, "chimera.xmlsing", w=200, ins=3, outs=1)
+    p.wire(xp, xs, 0, 0)
+    p.wire(xp, xs, 3, 1)
+    p.wire(xp, xs, 4, 2)
+    p.wire(xs, s)
+    p.comment(15, TOP + 292, "@part 1: the first part sings (a choir score: pick the part). @mono 1: one note at a "
+              "time, as a voice sings. chimera.xmlsing 2 would sing only MIDI channel 2.", 410, 52)
+    p.comment(15, TOP + 350, "A note with no lyric carries the vowel before it on to its pitch. A note whose lyric "
+              "has several syllables (\"beautiful\", \"good-night\") sings them all within the note. A word over "
+              "several notes (hel- lo) is read whole, so it sounds as the dictionary says it.", 410, 66)
 
     x = 450
-    p.title(x, TOP, "Lyrics", 340)
-    p.comment(x, TOP + 24, "One syllable a note, as notation writes them (hel- lo), or whole words. A note with no "
-              "lyric carries the vowel before it to its pitch. A note whose lyric has several syllables "
-              "(\"beautiful\", \"good-night\") sings them all within the note. Ties make one long note; "
-              "notes without a rest between them are sung legato.", 360, 96)
-    p.title(x, TOP + 128, "Staff text sets the voice", 340)
-    p.comment(x, TOP + 152, "Staff text that names parameters sets them where it stands: jaw 1.2 breathiness 0.4. "
-              "Any message name with a number works (voice and mouth tabs); other text (dolce, Allegro) is "
-              "ignored. In the file it is <direction><direction-type><words>jaw 1.2</words>... before the note. "
-              "While a vowel is sung the lyric shapes the mouth: jaw, tongue and lips move only a little; the "
-              "voice's settings (breathiness, tension, brightness...) and vibratoDepth apply fully.", 360, 140)
-    p.title(x, TOP + 300, "As it plays (third outlet)", 340)
-    r = p.obj(x, TOP + 326, "r ---params")
-    rt = p.obj(x, TOP + 354, "route playing measure word", w=180, outs=4)
-    p.wire(r, rt)
-    tg = p.toggle(x, TOP + 384)
+    p.title(x, TOP, "Staff text sets the voice", 340)
+    p.comment(x, TOP + 24, "Staff text such as jaw 1.2 breathiness 0.4 comes out of xmlplayer as param jaw 1.2 and "
+              "param breathiness 0.4, which chimera.xmlsing sends on as jaw 1.2 and breathiness 0.4: any message "
+              "name with a number (voice and mouth tabs). Other text (dolce) is left alone. In the file: "
+              "<direction><direction-type><words>jaw 1.2</words>... before the note.", 360, 110)
+    p.comment(x, TOP + 140, "While a vowel is sung the lyric shapes the mouth: jaw, tongue and lips move only a "
+              "little. The voice's settings (breathiness, tension, brightness...) and vibratoDepth apply fully.", 360, 66)
+    p.title(x, TOP + 220, "As it plays", 340)
+    rt = p.obj(x, TOP + 248, "route playing measure lyric", w=180, outs=4)
+    p.wire(xp, rt, 3)
+    tg = p.toggle(x, TOP + 278)
     p.wire(rt, tg, 0)
-    p.comment(x + 26, TOP + 386, "playing", 60)
-    for i, (label, out) in enumerate([("measure", 1), ("word", 2)]):
-        yy = TOP + 414 + i * 28
+    p.comment(x + 26, TOP + 280, "playing", 60)
+    for i, (label, out) in enumerate([("measure", 1), ("lyric", 2)]):
+        yy = TOP + 308 + i * 28
         ps = p.obj(x, yy, "prepend set", w=80)
-        m = p.msg(x + 90, yy, "", w=120)
+        m = p.msg(x + 90, yy, "", w=140)
         p.wire(rt, ps, out)
         p.wire(ps, m)
-        p.comment(x + 220, yy + 2, label, 80)
+        p.comment(x + 240, yy + 2, label, 80)
+    p.comment(x, TOP + 368, "chimera~ itself takes lyric, word and sing from anything: a keyboard can sing a "
+              "line of lyrics, one syllable a key (send lyric before each sing).", 360, 52)
     return p
+
+
+XMLSING_DOC = """chimera.xmlsing: xmlplayer's notes, text and channel outlets into chimera~ messages.
+notes (pitch velocity) -> sing; lyric, word -> lyric, word; param name value -> name value.
+Argument: the MIDI channel to sing (none or 0: every channel)."""
+
+
+def xmlsing():
+    """The abstraction chimera.xmlsing (max/chimera/patchers): xmlplayer's outlets into chimera~."""
+    p = Patch()
+    i1 = p.box("inlet", [20, 20, 30, 30], None, 0, 1, [""], comment="xmlplayer's notes (first outlet)")
+    i2 = p.box("inlet", [200, 20, 30, 30], None, 0, 1, [""], comment="xmlplayer's text (fourth outlet)")
+    i3 = p.box("inlet", [380, 20, 30, 30], None, 0, 1, [""], comment="xmlplayer's channel (fifth outlet)")
+    o = p.box("outlet", [20, 300, 30, 30], None, 1, 0, [], comment="to chimera~")
+    # the channel each event comes on (sent just before it) opens or closes both gates
+    ex = p.obj(380, 70, "expr ($i1 == #1) || (#1 == 0)", w=190)
+    g1 = p.obj(20, 130, "gate 1 1", ins=2, outs=1)
+    g2 = p.obj(200, 130, "gate 1 1", ins=2, outs=1)
+    p.wire(i3, ex, hidden=False)
+    p.wire(ex, g1, 0, 0, hidden=False)
+    p.wire(ex, g2, 0, 0, hidden=False)
+    p.wire(i1, g1, 0, 1, hidden=False)
+    p.wire(i2, g2, 0, 1, hidden=False)
+    ps = p.obj(20, 180, "prepend sing", w=90)
+    p.wire(g1, ps, hidden=False)
+    p.wire(ps, o, hidden=False)
+    rt = p.obj(200, 180, "route lyric word param", w=150, outs=4)
+    p.wire(g2, rt, hidden=False)
+    pl = p.obj(200, 230, "prepend lyric", w=90)
+    pw = p.obj(300, 230, "prepend word", w=90)
+    p.wire(rt, pl, 0, hidden=False)
+    p.wire(rt, pw, 1, hidden=False)
+    p.wire(pl, o, hidden=False)
+    p.wire(pw, o, hidden=False)
+    # param jaw 1.2 -> jaw 1.2
+    p.wire(rt, o, 2, hidden=False)
+    p.comment(20, 345, XMLSING_DOC, 520, 50)
+    pat = p.patcher([100.0, 100.0, 600.0, 420.0], 0)
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chimera", "patchers", "chimera.xmlsing.maxpat")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump({"patcher": pat}, f, indent=1, ensure_ascii=False)
+    print("wrote", out)
 
 
 def voice():
@@ -653,6 +699,7 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"patcher": pat}, f, indent=1, ensure_ascii=False)
     print("wrote", out)
+    xmlsing()
 
 
 if __name__ == "__main__":

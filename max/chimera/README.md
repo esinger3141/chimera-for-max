@@ -77,31 +77,35 @@ release. To change the release, edit `max/VERSION` and rebuild.
 
 ## Singing a score
 
-`chimera~` sings a MusicXML score by itself: the notes, rhythms, tempo and lyrics of one part,
-plus staff text that sets the voice. Export from MuseScore (File > Export > MusicXML), or use any
-`.musicxml`, `.xml` or `.mxl` file. The help's score tab and `max/test/` show it with a sample song.
+`chimera~` sings note by note from three messages, so anything can give it lyrics and notes:
 
 | Message | |
 |---|---|
-| `read [file]` | read a score (no file: a dialog); posts its title, part, notes and length |
-| `play [measure]` | sing from the start, or from a measure as the score numbers it |
-| `stop` | stop |
-| `speed x` | 0.25..4, 1 is the written tempo |
-| `part n`, `verse n` | which part sings (default: the first with lyrics), which lyric line |
+| `lyric <text> [single\|begin\|middle\|end] [ms]` | the next note's syllable; a word of several syllables ("beautiful", "good-night") is all sung within that note (`ms`: the note's length) |
+| `word <whole word>` | `hel-lo`: read whole, so it sounds as the dictionary says it, then given out one syllable per begin/middle/end lyric |
+| `sing <midi> <velocity>` | a note; velocity 0 ends it. A note with no lyric carries the previous vowel on to its pitch; a note while another is held is sung legato |
 
-While it plays, the third outlet sends `playing 1`, `measure n`, `word <syllable>` and
-`playing 0`. Audio must be on: the score keeps time by the voice.
+While it sings, the third outlet sends `word <syllable>`, which also shows at the lips.
 
-Lyrics are one syllable a note (as notation writes them) or whole words. A note with no lyric
-carries the previous vowel on to its pitch. A note whose lyric has several syllables
-("beautiful", "good-night") sings them all within the note. Ties make one long note, and notes
-with no rest between them are sung legato. Repeats are not followed. Grace notes, chord notes
-beyond the first, and voices other than the part's first are skipped.
+To sing a MusicXML score, use `xmlplayer` (its own package, in `xmlplayer/` of this repository)
+with the abstraction `chimera.xmlsing` (in this package's `patchers`):
+
+```
+[xmlplayer @part 1 @mono 1]
+ |  (notes)    (text)   (channel)
+[chimera.xmlsing]
+ |
+[chimera~]
+```
+
+`xmlplayer` reads `.musicxml`, `.xml` or `.mxl` (MuseScore: File > Export > MusicXML) and plays it
+on Max's clock; `chimera.xmlsing` turns its notes into `sing`, its `lyric` and `word` into the
+same, and its `param jaw 1.2` (from staff text) into `jaw 1.2`. `chimera.xmlsing 2` sings only
+MIDI channel 2. The help's score tab and `max/test/` show it with a sample song.
 
 Staff text that names parameters sets them at that point in the score: `jaw 1.2 breathiness 0.4`
-(also `jaw=1.2, breathiness: 0.4`). Any articulator or source parameter works, plus `tipFree` and
-`bend`. Other text such as "dolce" is ignored, and a mistake such as an unknown name is reported
-when the score is read. In the file, staff text is a `<direction>` before the note:
+(also `jaw=1.2, breathiness: 0.4`). Any message name with a number works. In the file, staff text
+is a `<direction>` before the note:
 
 ```xml
 <direction placement="above">

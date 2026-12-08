@@ -12,7 +12,6 @@
 pub mod head2d;
 mod hershey;
 pub mod laser;
-pub mod score;
 pub mod speech;
 mod hershey_data;
 
@@ -22,7 +21,13 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use chimera::anatomy::human::{ArticKey, ArticPatch, BodyMix, NEUTRAL};
+use std::collections::VecDeque;
+
 use chimera::control::singer::Singer;
+use chimera::phonetics::Syllable;
+use chimera::phonetics::mandarin::MandarinLexicon;
+use chimera::phonetics::sing::LiveSyllable;
+use chimera::phonetics::syllables::lyrics_in;
 use chimera::engine::Engine;
 use chimera::phonetics::beatbox::BeatStep;
 use chimera::phonetics::planner;
@@ -67,13 +72,13 @@ pub const PARAMS_HELP: &str = "chimera~ messages:
     (@laserout 1) and as JSON to a host (@lasersend 1 @laserhost 127.0.0.1 @laserport 9000
     @laserproto udp|tcp); layers, each 1 or 0: laserhead lasermouth lasertext (default 1),
     laserairway laserfibres laserhandles laserreadouts lasertrails laserparticles laserturbulence
-  score (sing a MusicXML file: notes, rhythm, tempo, lyrics, and staff text such as
-    \"jaw 1.2 breathiness 0.4\" naming any parameter above):
-    read [file] (.musicxml, .xml or .mxl; no file: a dialog) | play [measure] | stop | speed 0.25..4
-    part <n> (default: the first with lyrics) | verse <n> (default 1)
-    a note with no lyric carries the vowel on to its pitch; several syllables on one note are all
-    sung within it; while it plays, the third outlet sends playing 1, measure <n>, word <syllable>,
-    playing 0. Needs audio on: the score keeps time by the voice.
+  singing (lyrics note by note, from xmlplayer through chimera.xmlsing, or from a keyboard):
+    lyric <text> [single|begin|middle|end] [ms] (the next note's syllable: a word of several
+    syllables, \"beautiful\" or \"good-night\", is all sung within that note; ms its length)
+    word <whole word> (hel-lo: read whole, then given out one syllable a begin/middle/end lyric)
+    sing <midi> <velocity> (velocity 0 releases; a note with no lyric carries the vowel on to its
+    pitch; a note while another is held is legato) | stop
+    while it sings, the third outlet sends word <syllable>
   help | version (post the release)";
 
 /// What the performer has set, kept so a rebuilt engine (new sample rate) sounds the same, and
@@ -135,29 +140,47 @@ fn source_patch(i: usize, x: f64) -> SourcePatch {
     p
 }
 
-/// A score being sung (or ready to be): the timeline, where it is, and the singer.
-struct Player {
-    score: score::Score,
+/// The longest a syllable but the last gets when several share one note (s).
+const SYLLABLE_SLOT: f64 = 0.16;
+
+/// Singing note by note (`lyric`, `word`, `sing`): the engine's singer, given one syllable per
+/// note as the lyrics arrive.
+struct Live {
     singer: Singer,
-    playing: bool,
-    /// the next event to fire
-    next: usize,
-    /// the voice-clock time of the score's time 0, at this speed
-    t0: f64,
-    speed: f64,
-    /// the measure last reported
-    measure: Option<usize>,
+    /// the syllables a `word` read, for the begin/middle/end lyrics that follow, in turn
+    word: VecDeque<Syllable>,
+    /// the next note's lyric: its syllables, and the note's length (s) if known
+    pending: Option<(Vec<Syllable>, Option<f64>)>,
+    /// the vowel a melisma carries on
+    parent: LiveSyllable,
+    /// the sounding note's later syllables: (voice-clock time, midi, velocity, syllable)
+    queue: VecDeque<(f64, u8, f64, Syllable)>,
     /// the syllable at the lips, and a key that changes with each one (for the video)
-    word: Option<(u64, String)>,
-    words: u64,
+    shown: Option<(u64, String)>,
+    count: u64,
 }
 
-/// The file a score came from, to read again for another part or verse.
-struct ScoreFile {
-    path: String,
-    xml: String,
-    part: Option<usize>,
-    verse: usize,
+impl Live {
+    fn new() -> Live {
+        Live { singer: Singer::new(), word: VecDeque::new(), pending: None, parent: LiveSyllable::ah(), queue: VecDeque::new(), shown: None, count: 0 }
+    }
+
+    /// Sing one syllable on `midi` (legato if a note is sounding).
+    fn start(&mut self, e: &mut Engine, midi: u8, velocity: f64, syl: &Syllable) {
+        let live = LiveSyllable::from(syl);
+        let _ = self.singer.set_syllables(vec![live]);
+        self.singer.note_on(e, midi, velocity);
+        self.parent = live;
+        self.count += 1;
+        self.shown = Some((self.count, syl.text.clone()));
+    }
+
+    /// A note with no lyric: the last vowel carries on at its pitch.
+    fn melisma(&mut self, e: &mut Engine, midi: u8, velocity: f64) {
+        let _ = self.singer.set_syllables(vec![self.parent, LiveSyllable { melisma: true, ..LiveSyllable::ah() }]);
+        self.singer.set_cursor(1);
+        self.singer.note_on(e, midi, velocity);
+    }
 }
 
 /// The whole mouth at rest, the tongue tip freed.
@@ -186,9 +209,8 @@ pub struct Chimera {
     next_speech: AtomicU64,
     /// the word last reported (speech id, word index)
     last_word: Mutex<Option<(u64, usize)>>,
-    /// the score read (`read`), and its player. Lock order: player, then engine.
-    player: Mutex<Option<Player>>,
-    score_file: Mutex<Option<ScoreFile>>,
+    /// singing note by note. Lock order: live, then engine.
+    live: Mutex<Live>,
 }
 
 fn body_name(b: BodyMix) -> &'static str {
@@ -226,8 +248,7 @@ impl Chimera {
             speech: Mutex::new(None),
             next_speech: AtomicU64::new(1),
             last_word: Mutex::new(None),
-            player: Mutex::new(None),
-            score_file: Mutex::new(None),
+            live: Mutex::new(Live::new()),
         }
     }
 
@@ -290,186 +311,137 @@ impl Chimera {
         }
     }
 
-    /// Follow the speech and the score: report words, measures and ends; fire the score's notes
-    /// and settings when their time comes. Returns whether either is still going (the caller
-    /// polls again soon while it is).
+    /// Follow the speech (report its words and its end) and sing the later syllables of a note
+    /// when their time comes. Returns whether either is still going (the caller polls again soon
+    /// while it is).
     pub fn poll(&self) -> bool {
         let speaking = self.poll_speech();
-        let playing = self.poll_score();
-        speaking || playing
+        let singing = self.poll_live();
+        speaking || singing
     }
 
-    fn player(&self) -> std::sync::MutexGuard<'_, Option<Player>> {
-        self.player.lock().unwrap_or_else(|e| e.into_inner())
+    fn live(&self) -> std::sync::MutexGuard<'_, Live> {
+        self.live.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    /// Read (or read again) a score: the file's part and verse, in the language set.
-    fn load_score(&self, file: ScoreFile) -> Result<String, String> {
+    /// Lyrics → syllables, in the language set.
+    fn read_lyric(&self, text: &str) -> Vec<Syllable> {
         let lang = self.settings().lang.lyrics();
-        let s = score::plan(&file.xml, file.part, file.verse, lang).map_err(|e| format!("read: {}: {e}", file.path))?;
-        if s.notes == 0 {
-            return Err(format!("read: {}: part '{}' has no notes", file.path, s.part));
-        }
-        self.stop_score();
-        let mut summary = format!(
-            "chimera~ score: {}{} — {} ({} of {}), {} notes, {} measures, {}:{:02}",
-            if s.title.is_empty() { "" } else { &s.title },
-            if s.title.is_empty() { "" } else { "," },
-            s.part,
-            file.part.map_or_else(|| "part with lyrics".to_string(), |p| format!("part {p}")),
-            s.parts.len(),
-            s.notes,
-            s.measures.len(),
-            (s.length / 60.0) as u64,
-            (s.length % 60.0) as u64
-        );
-        if file.verse != 1 {
-            summary += &format!(", verse {}", file.verse);
-        }
-        for w in s.warnings.iter().take(20) {
-            summary += &format!("\nchimera~ score: {w}");
-        }
-        let mut singer = Singer::new();
-        singer.body = self.settings().body;
-        let _ = singer.set_syllables(s.syllables.clone());
-        *self.player() = Some(Player { score: s, singer, playing: false, next: 0, t0: 0.0, speed: 1.0, measure: None, word: None, words: 0 });
-        *self.score_file.lock().unwrap_or_else(|e| e.into_inner()) = Some(file);
-        Ok(summary)
+        lyrics_in(text, speech::g2p(), &MandarinLexicon::new(), lang).into_iter().filter(|s| s.melisma != Some(true)).collect()
     }
 
-    /// Read a score again with another part or verse.
-    fn reload_score(&self, part: Option<Option<usize>>, verse: Option<usize>) -> Result<String, String> {
-        let file = self.score_file.lock().unwrap_or_else(|e| e.into_inner()).take().ok_or("no score: send read first")?;
-        let next = ScoreFile { part: part.unwrap_or(file.part), verse: verse.unwrap_or(file.verse), path: file.path.clone(), xml: file.xml.clone() };
-        match self.load_score(next) {
-            Ok(s) => Ok(s),
-            Err(e) => {
-                // keep the score that was read
-                *self.score_file.lock().unwrap_or_else(|e| e.into_inner()) = Some(file);
-                Err(e)
-            }
+    /// `word hel-lo`: the whole word, read so the dictionary pronounces it, kept for the
+    /// begin/middle/end lyrics that follow if it splits into as many syllables as written.
+    fn word(&self, text: &str) {
+        let pieces = text.split('-').filter(|p| !p.trim().is_empty()).count();
+        let syl = self.read_lyric(text);
+        let mut live = self.live();
+        live.word.clear();
+        if pieces > 1 && syl.len() == pieces {
+            live.word.extend(syl);
         }
     }
 
-    /// Sing the score from a measure (its number as written, or the first).
-    fn play_score(&self, from: &str) -> Result<(), String> {
-        self.stop_score();
-        *self.note.lock().unwrap_or_else(|e| e.into_inner()) = None;
-        self.engine().stop_speech();
-        self.cut_speech();
-        // the singer's breath does the sounding: no drone under it
-        self.set_gate(0.0);
-        let mut g = self.player();
-        let p = g.as_mut().ok_or("play: no score (send read first)")?;
-        let m = if from.is_empty() { 0 } else { p.score.measures.iter().position(|m| m.number == from).ok_or_else(|| format!("play: no measure {from}"))? };
-        let at = p.score.measures[m].t;
-        p.singer.vibrato = 35.0;
-        // what the staff text set before that measure
-        let mut set: Vec<(String, f64)> = Vec::new();
-        for e in p.score.events.iter().take_while(|e| e.t < at) {
-            if let score::Action::Set(v) = &e.action {
-                set.extend(v.iter().cloned());
+    /// `lyric <text> [syllabic] [ms]`: the next note's syllables.
+    fn lyric(&self, full: &str) -> Result<(), String> {
+        let mut tokens: Vec<&str> = full.split_whitespace().collect();
+        let mut len = None;
+        if tokens.len() > 1 {
+            if let Some(ms) = tokens.last().and_then(|t| t.parse::<f64>().ok()).filter(|x| x.is_finite() && *x > 0.0) {
+                len = Some(ms / 1000.0);
+                tokens.pop();
             }
         }
-        p.next = p.score.events.iter().position(|e| e.t >= at).unwrap_or(p.score.events.len());
-        p.t0 = self.engine().clock() + 0.05 - at / p.speed;
-        p.measure = None;
-        p.playing = true;
-        drop(g);
-        self.apply_set(&set);
-        self.changed("playing 1".into());
+        let mut syllabic = "single";
+        if tokens.len() > 1 && matches!(tokens.last(), Some(&("single" | "begin" | "middle" | "end"))) {
+            syllabic = tokens.pop().unwrap_or("single");
+        }
+        let text = tokens.join(" ");
+        if text.is_empty() {
+            return Err("lyric: expects text".into());
+        }
+        // a syllable of a word read whole
+        let from_word = if syllabic != "single" { self.live().word.pop_front() } else { None };
+        let syl = match from_word {
+            Some(s) => vec![s],
+            None => self.read_lyric(&text),
+        };
+        let mut live = self.live();
+        if syllabic == "single" || syllabic == "end" {
+            live.word.clear();
+        }
+        // nothing to sing in it ("-", punctuation): the note is a melisma
+        live.pending = (!syl.is_empty()).then_some((syl, len));
         Ok(())
     }
 
-    /// Staff text's settings, as messages; vibratoDepth also sets the singer's vibrato.
-    fn apply_set(&self, set: &[(String, f64)]) {
-        for (name, v) in set {
-            if name == "vibratoDepth" {
-                if let Some(p) = self.player().as_mut() {
-                    p.singer.vibrato = *v;
+    /// `sing <midi> <velocity>`: a key down (its lyric, or the vowel carried on) or up.
+    fn sing(&self, midi: u8, velocity: f64) {
+        let (body, mut changed) = (self.settings().body, None);
+        let mut live = self.live();
+        live.singer.body = body;
+        let mut e = self.engine();
+        if velocity > 0.0 {
+            live.queue.retain(|q| q.1 != midi);
+            match live.pending.take() {
+                Some((syl, len)) => {
+                    live.start(&mut e, midi, velocity, &syl[0]);
+                    changed = Some(syl[0].text.clone());
+                    // the rest within the note: short slots, the last holding on
+                    let step = len.map_or(SYLLABLE_SLOT, |l| (l / syl.len() as f64).min(SYLLABLE_SLOT));
+                    let now = e.clock();
+                    for (j, s) in syl.into_iter().enumerate().skip(1) {
+                        live.queue.push_back((now + step * j as f64, midi, velocity, s));
+                    }
                 }
+                None => live.melisma(&mut e, midi, velocity),
             }
-            if let Err(e) = self.message(name, &[*v], "") {
-                self.changed(format!("error {e}"));
+        } else {
+            live.queue.retain(|q| q.1 != midi);
+            live.singer.note_off(&mut e, midi);
+            if live.singer.sounding_note().is_none() {
+                live.shown = None;
             }
+        }
+        drop(e);
+        drop(live);
+        if let Some(t) = changed {
+            self.changed(format!("word {}", t.split_whitespace().collect::<Vec<_>>().join("_")));
         }
     }
 
-    /// Stop singing the score.
-    fn stop_score(&self) {
-        let mut g = self.player();
-        let Some(p) = g.as_mut() else {
-            return;
-        };
-        p.singer.stop_all(&mut self.engine());
-        p.word = None;
-        if p.playing {
-            p.playing = false;
-            self.changed("playing 0".into());
-        }
+    /// Stop singing: every note, and what was waiting.
+    fn stop_live(&self) {
+        let mut live = self.live();
+        live.queue.clear();
+        live.pending = None;
+        live.word.clear();
+        live.shown = None;
+        live.singer.stop_all(&mut self.engine());
     }
 
-    /// Fire the score's events that are due; report the measure; end at the last note.
-    fn poll_score(&self) -> bool {
-        let now = self.engine().clock();
-        let body = self.settings().body;
-        loop {
-            let mut g = self.player();
-            let Some(p) = g.as_mut() else {
-                return false;
-            };
-            if !p.playing {
-                return false;
-            }
-            p.singer.body = body;
-            // notes under the player's lock; staff text outside it, since it sends messages
-            let mut set = Vec::new();
-            while let Some(e) = p.score.events.get(p.next) {
-                if p.t0 + e.t / p.speed > now {
-                    break;
-                }
-                p.next += 1;
-                match &e.action {
-                    score::Action::Set(v) => set.extend(v.iter().cloned()),
-                    score::Action::On { midi, velocity, syllable, text } => {
-                        p.singer.set_cursor(*syllable);
-                        p.singer.note_on(&mut self.engine(), *midi, *velocity);
-                        if let Some(t) = text {
-                            p.words += 1;
-                            p.word = Some((p.words, t.clone()));
-                            self.changed(format!("word {}", t.split_whitespace().collect::<Vec<_>>().join("_")));
-                        }
-                    }
-                    score::Action::Off { midi } => {
-                        p.singer.note_off(&mut self.engine(), *midi);
-                        if p.singer.sounding_note().is_none() {
-                            p.word = None;
-                        }
-                    }
-                }
-                // settings come before the notes at their moment: apply them first
-                if !set.is_empty() && !matches!(p.score.events.get(p.next).map(|e| &e.action), Some(score::Action::Set(_))) {
-                    break;
-                }
-            }
-            if !set.is_empty() {
-                drop(g);
-                self.apply_set(&set);
-                continue;
-            }
-            let m = p.score.measures.iter().rposition(|m| p.t0 + m.t / p.speed <= now);
-            if m.is_some() && m != p.measure {
-                p.measure = m;
-                self.changed(format!("measure {}", m.map_or("", |i| p.score.measures[i].number.as_str())));
-            }
-            if p.next >= p.score.events.len() && now >= p.t0 + p.score.length / p.speed {
-                p.playing = false;
-                p.word = None;
-                self.changed("playing 0".into());
-                return false;
-            }
-            return true;
+    /// The later syllables of a note, when their time comes.
+    fn poll_live(&self) -> bool {
+        let mut live = self.live();
+        if live.queue.is_empty() {
+            return false;
         }
+        let mut e = self.engine();
+        let now = e.clock();
+        let mut sung = Vec::new();
+        while live.queue.front().is_some_and(|q| q.0 <= now) {
+            if let Some((_, midi, velocity, syl)) = live.queue.pop_front() {
+                live.start(&mut e, midi, velocity, &syl);
+                sung.push(syl.text);
+            }
+        }
+        let more = !live.queue.is_empty();
+        drop(e);
+        drop(live);
+        for t in sung {
+            self.changed(format!("word {}", t.split_whitespace().collect::<Vec<_>>().join("_")));
+        }
+        more
     }
 
     /// Follow the speech: report each word as it starts and the end. Returns whether it is still
@@ -500,8 +472,8 @@ impl Chimera {
 
     /// The word sounding now and a key that changes with each new word (for the video).
     pub fn word_now(&self) -> Option<(u64, String)> {
-        if let Some(w) = self.player().as_ref().filter(|p| p.playing).and_then(|p| p.word.clone()) {
-            // the score's keys stay apart from speech's (whose id sits above bit 20)
+        if let Some(w) = self.live().shown.clone() {
+            // the sung syllables' keys stay apart from speech's (whose id sits above bit 20)
             return Some((w.0 | 1 << 63, w.1));
         }
         let clock = self.engine().clock();
@@ -551,8 +523,8 @@ impl Chimera {
         e.set_source(&s.source);
         e.set_bend(mtof(69.0 + s.bend) / 440.0);
         e.set_gate(s.gate);
-        // a new voice clock: the score's times no longer hold
-        self.stop_score();
+        // a new voice clock: the waiting syllables' times no longer hold
+        self.stop_live();
         *self.engine() = e;
     }
 
@@ -634,7 +606,12 @@ impl Chimera {
             return Ok(None);
         }
         if let Some(i) = SOURCE_NAMES.iter().position(|n| *n == sel) {
-            self.set_source(&source_patch(i, num(0)?));
+            let x = num(0)?;
+            // the singer puts its own vibrato on held vowels: this sets that too
+            if sel == "vibratoDepth" {
+                self.live().singer.vibrato = x;
+            }
+            self.set_source(&source_patch(i, x));
             return Ok(None);
         }
         match sel {
@@ -697,34 +674,19 @@ impl Chimera {
                 self.engine().beat_hit(&step);
             }
             "stop" => {
-                self.stop_score();
+                self.stop_live();
                 *self.note.lock().unwrap_or_else(|e| e.into_inner()) = None;
                 self.engine().stop_speech();
                 self.cut_speech();
                 self.set_gate(0.0);
             }
-            "read" => {
-                let path = full.trim();
-                if path.is_empty() {
-                    return Err("read: expects a MusicXML file".into());
-                }
-                let xml = score::read_file(path)?;
-                return self.load_score(ScoreFile { path: path.to_string(), xml, part: None, verse: 1 }).map(Some);
+            "lyric" => self.lyric(full)?,
+            "word" => self.word(full.trim()),
+            "sing" => {
+                let m = num(0)?.round().clamp(0.0, 127.0) as u8;
+                let vel = nums.get(1).copied().filter(|x| x.is_finite()).unwrap_or(100.0).clamp(0.0, 127.0);
+                self.sing(m, vel);
             }
-            "play" => self.play_score(full.trim())?,
-            "speed" => {
-                let x = num(0)?.clamp(0.25, 4.0);
-                let now = self.engine().clock();
-                if let Some(p) = self.player().as_mut() {
-                    // the same place in the score, from now on at the new speed
-                    let pos = (now - p.t0) * p.speed;
-                    p.speed = x;
-                    p.t0 = now - pos / x;
-                }
-                self.changed(format!("speed {x}"));
-            }
-            "part" => return self.reload_score(Some(Some(num(0)?.max(1.0) as usize)), None).map(Some),
-            "verse" => return self.reload_score(None, Some(num(0)?.max(1.0) as usize)).map(Some),
             "speak" => self.speak(full.trim(), false)?,
             "speakipa" => self.speak(full.trim(), true)?,
             "rate" => {
@@ -926,72 +888,60 @@ mod tests {
         assert!(!c.poll());
     }
 
-    /// A two-measure song at 120 bpm: "hel-lo" over two notes, a melisma, staff text, a rest,
-    /// then "world".
-    const SONG: &str = r#"<?xml version="1.0"?><score-partwise version="4.0"><work><work-title>Song</work-title></work>
-<part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">
-<measure number="1"><attributes><divisions>1</divisions></attributes>
-<direction><direction-type><words>breathiness 0.3 jaw 1.1</words></direction-type><sound tempo="120"/></direction>
-<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><lyric><syllabic>begin</syllabic><text>hel</text></lyric></note>
-<note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><lyric><syllabic>end</syllabic><text>lo</text></lyric></note>
-<note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice></note>
-<note><rest/><duration>1</duration><voice>1</voice></note></measure>
-<measure number="2"><direction><direction-type><words>tension 0.7</words></direction-type></direction>
-<note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><lyric><text>world</text></lyric></note>
-<note><rest/><duration>2</duration><voice>1</voice></note></measure></part></score-partwise>"#;
-
-    fn play_out(c: &Chimera) -> (Vec<String>, f64) {
+    /// Render and poll until nothing is waiting or `secs` pass: the changes, and the energy.
+    fn run(c: &Chimera, secs: f64) -> (Vec<String>, f64) {
         let mut buf = vec![0f32; 480];
         let (mut out, mut energy) = (Vec::new(), 0.0);
-        for _ in 0..2000 {
+        for _ in 0..(secs * 100.0) as usize {
             c.render(&mut buf);
             energy += buf.iter().map(|x| (*x as f64).powi(2)).sum::<f64>();
-            let more = c.poll();
+            c.poll();
             out.extend(c.take_changes());
-            if !more {
-                break;
-            }
         }
         (out, energy)
     }
 
+    fn words(out: &[String]) -> Vec<String> {
+        out.iter().filter_map(|l| l.strip_prefix("word ")).map(str::to_string).collect()
+    }
+
     #[test]
-    fn a_score_is_read_and_sung_with_its_words_measures_and_staff_text() {
-        let path = std::env::temp_dir().join(format!("chimera-song-{}.musicxml", std::process::id()));
-        std::fs::write(&path, SONG).unwrap();
+    fn lyrics_and_notes_sing_syllable_by_syllable() {
         let c = Chimera::new(48000.0);
-        let p = path.to_string_lossy().to_string();
-        let summary = c.message_full("read", &[f64::NAN], &p, &p).unwrap().unwrap();
-        assert!(summary.contains("Song") && summary.contains("4 notes") && summary.contains("2 measures"), "{summary}");
-        assert!(c.message("play", &[], "").is_ok());
-        let (out, energy) = play_out(&c);
-        assert!(energy > 1e-2, "it sang: energy {energy}");
-        assert_eq!(out.iter().find(|l| l.starts_with("playing")).map(String::as_str), Some("playing 1"), "{out:?}");
-        assert_eq!(out.last().map(String::as_str), Some("playing 0"), "{out:?}");
-        let words: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("word ")).collect();
-        assert_eq!(words.len(), 3, "hel, lo, (melisma), world: {out:?}");
-        let measures: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("measure ")).collect();
-        assert_eq!(measures, ["1", "2"]);
-        // the staff text set its parameters, the second before the second measure's word
-        let at = |l: &str| out.iter().position(|x| x == l).unwrap_or_else(|| panic!("no '{l}' in {out:?}"));
-        assert!(at("breathiness 0.3") < at("measure 1") || at("breathiness 0.3") < at(&format!("word {}", words[0])));
-        assert!(at("jaw 1.1") > 0);
-        assert!(at("tension 0.7") < at(&format!("word {}", words[2])));
-        // playing again from measure 2 sings only "world", with measure 1's settings applied first
-        c.message("jaw", &[0.5], "").unwrap();
-        c.take_changes();
-        c.message("play", &[2.0], "2").unwrap();
-        let (out, _) = play_out(&c);
-        assert!(out.contains(&"jaw 1.1".to_string()), "{out:?}");
-        assert_eq!(out.iter().filter(|l| l.starts_with("word ")).count(), 1, "{out:?}");
-        // stop ends it and says so
-        c.message("play", &[], "").unwrap();
+        // hel-lo over two notes, legato, as xmlplayer sends them
+        c.message_full("word", &[f64::NAN], "hel-lo", "hel-lo").unwrap();
+        c.message_full("lyric", &[f64::NAN, f64::NAN, 500.0], "hel begin", "hel begin 500").unwrap();
+        c.message("sing", &[60.0, 90.0], "").unwrap();
+        let (a, e1) = run(&c, 0.5);
+        c.message_full("lyric", &[f64::NAN, f64::NAN, 500.0], "lo end", "lo end 500").unwrap();
+        c.message("sing", &[64.0, 90.0], "").unwrap();
+        c.message("sing", &[60.0, 0.0], "").unwrap();
+        // no lyric: the vowel carries on to G
+        c.message("sing", &[67.0, 90.0], "").unwrap();
+        c.message("sing", &[64.0, 0.0], "").unwrap();
+        let (b, _) = run(&c, 0.5);
+        assert!(e1 > 1e-3, "it sang: {e1}");
+        assert_eq!(words(&a).len(), 1, "{a:?}");
+        assert_eq!(words(&b).len(), 1, "lo, then nothing new for the melisma: {b:?}");
+        assert_eq!(c.word_now().map(|w| w.1), Some(words(&b)[0].clone()), "the syllable at the lips");
+        c.message("sing", &[67.0, 0.0], "").unwrap();
+        run(&c, 0.6);
+        assert_eq!(c.word_now(), None);
+        // a word of three syllables on one note of 0.9 s: all sung within it, in 0.16 s slots
+        c.message_full("lyric", &[f64::NAN, f64::NAN, 900.0], "beautiful single", "beautiful single 900").unwrap();
+        c.message("sing", &[62.0, 90.0], "").unwrap();
+        let (out, _) = run(&c, 0.5);
+        let w = words(&out);
+        assert_eq!(w.len(), 3, "{out:?}");
+        // stop ends it, and the queue with it
+        c.message_full("lyric", &[], "good-night", "good-night").unwrap();
+        c.message("sing", &[62.0, 90.0], "").unwrap();
         c.take_changes();
         c.message("stop", &[], "").unwrap();
-        assert!(c.take_changes().contains(&"playing 0".to_string()));
+        let (out, _) = run(&c, 0.5);
+        assert!(words(&out).is_empty(), "{out:?}");
         assert!(!c.poll());
-        assert!(c.message("play", &[9.0], "9").is_err());
-        let _ = std::fs::remove_file(path);
+        assert!(c.message_full("lyric", &[], "", "").is_err());
     }
 
     #[test]

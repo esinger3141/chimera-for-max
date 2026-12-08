@@ -1,6 +1,6 @@
 name: max
 
-# chimera~ on every pull request, and on main when the object's code changes: the engine's C interface and 2D head tested on
+# chimera~ and xmlplayer on every pull request, and on main when the object's code changes: the engine's C interface and 2D head tested on
 # macOS, then the Max object built (universal) against the public Max SDK, to show it still
 # compiles and links. The Windows object isn't built here (mingw-w64 is a 1.5 GB install).
 # Every pull request runs it, whatever it touches: it is a required check on main, and a required
@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "max/**"
+      - "xmlplayer/**"
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
@@ -43,12 +44,16 @@ jobs:
           git -C "$RUNNER_TEMP/max-sdk-base" checkout c03a292
 
       - name: Tests
-        run: cargo test -p chimera-max
+        run: cargo test -p chimera-max -p xmlplayer
 
       - name: Build chimera~.mxo
         run: MAX_SDK="$RUNNER_TEMP/max-sdk-base" max/build.sh
 
-      - name: The help patch is what make_help.py writes
+      - name: Build xmlplayer.mxo
+        run: MAX_SDK="$RUNNER_TEMP/max-sdk-base" xmlplayer/build.sh
+
+      - name: The help patches are what the make_help.py scripts write
         run: |
           python3 max/make_help.py
-          git diff --exit-code max/chimera/help
+          python3 xmlplayer/make_help.py
+          git diff --exit-code max/chimera/help max/chimera/patchers xmlplayer/package/help

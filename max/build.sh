@@ -9,7 +9,7 @@
 # --install copies the result into ~/Documents/Max 9/Packages/chimera/externals, on Max's search path.
 # --package puts it in max/chimera/externals, the package folder that is committed for people who
 #   don't build (run it before committing a change to the object); --install also installs the
-#   rest of that folder (help, README).
+#   rest of that folder (help, patchers, README).
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -126,10 +126,11 @@ fi
 
 if [ "${1:-}" = "--install" ]; then
     DEST="$HOME/Documents/Max 9/Packages/chimera"
-    mkdir -p "$DEST/externals" "$DEST/help"
+    mkdir -p "$DEST/externals" "$DEST/help" "$DEST/patchers"
     rm -rf "$DEST/externals/chimera~.mxo"
     cp -R "$BUNDLE" "$DEST/externals/"
     cp "$PKG/help/"* "$DEST/help/"
+    cp "$PKG/patchers/"* "$DEST/patchers/"
     cp "$PKG/README.md" "$PKG/LICENSE" "$PKG/package-info.json" "$DEST/"
     echo "installed in $DEST"
 fi
