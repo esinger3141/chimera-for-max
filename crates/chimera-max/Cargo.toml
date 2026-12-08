@@ -12,3 +12,7 @@ crate-type = ["staticlib", "rlib"]
 [dependencies]
 chimera = { path = "../chimera" }
 flate2 = "1"
+socket2 = "0.6"
+
+[dev-dependencies]
+serde_json = "1"

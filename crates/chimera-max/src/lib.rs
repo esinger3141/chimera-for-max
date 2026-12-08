@@ -11,6 +11,7 @@
 
 pub mod head2d;
 mod hershey;
+pub mod laser;
 pub mod speech;
 mod hershey_data;
 
@@ -48,18 +49,22 @@ pub const PARAMS_HELP: &str = "chimera~ messages:
   speech:
     speak <text> (use quotes for commas: speak \"Hello, can you hear me?\") | speakipa <ipa>
     rate 0.25..4 (speed, default 1) | lang en|tr|fi (the language words are read in) | stop
-    while it speaks, the rightmost outlet sends speaking 1, word <each word>, speaking 0
+    while it speaks, the third outlet sends speaking 1, word <each word>, speaking 0
   performance:
     gate 0..1 (breath; 0 is silence) | bend semitones | note <midi> <velocity> (velocity 0 releases)
     beat <id> [accent] (B t tss Pf K ^K ! P! kch m) | stop
   body <female 0..1> <child 0..1>, or body male|female|child (rebuilds the airway)
-  video: bang (draw the 2D head, out of the right outlet as a jit_matrix) | dim <w> <h> (default 640 480)
+  video: bang (draw the 2D head, out of the second outlet as a jit_matrix) | dim <w> <h> (default 640 480)
     attributes, each 1 or 0: handles particles turbulence trails gaze expression rendertext (default 1),
     renderparams (default 0: the formants, numbers and slots)
     drag the handles: jit.window's right outlet into chimera~ (mouse, mouseidle; size w h if the
     window isn't the matrix's size); shift-drag the lips to spread them; tipFree 1 frees the tip
-  changes: every parameter that changes comes out of the rightmost outlet as <name> <value>
+  changes: every parameter that changes comes out of the third outlet as <name> <value>
     (body <female> <child>); dump sends them all
+  laser: each bang's strokes, points in -1..1 (y up), as a dictionary out of the fourth outlet
+    (@laserout 1) and as JSON to a host (@lasersend 1 @laserhost 127.0.0.1 @laserport 9000
+    @laserproto udp|tcp); layers, each 1 or 0: laserhead lasermouth lasertext (default 1),
+    laserairway laserfibres laserhandles laserreadouts lasertrails laserparticles laserturbulence
   help | version (post the release)";
 
 /// What the performer has set, kept so a rebuilt engine (new sample rate) sounds the same, and
@@ -614,6 +619,34 @@ mod tests {
     }
 
     #[test]
+    fn a_laser_frame_through_the_c_calls_reaches_a_udp_receiver() {
+        let rx = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        rx.set_read_timeout(Some(std::time::Duration::from_secs(5))).unwrap();
+        let port = rx.local_addr().unwrap().port() as u32;
+        let c = Box::into_raw(Box::new(Chimera::new(48000.0)));
+        let v = chimera_max_video_new(640, 480);
+        let host = CString::new("127.0.0.1").unwrap();
+        unsafe {
+            (*c).message("vowel", &[f64::NAN], "a").unwrap();
+            chimera_max_video_laser(v, head2d::layer::HEAD | head2d::layer::MOUTH);
+            chimera_max_video_laser_net(v, 1, host.as_ptr(), port, 0);
+            let (mut w, mut h) = (0usize, 0usize);
+            assert!(!chimera_max_video_draw(c, v, 0, &mut w, &mut h).is_null());
+            let json = CStr::from_ptr(chimera_max_video_laser_frame(v, 1)).to_str().unwrap().to_owned();
+            let mut buf = vec![0u8; 65_536];
+            let n = rx.recv(&mut buf).unwrap_or_else(|e| { let err = chimera_max_video_laser_error(v); panic!("{e}; sender: {:?}", (!err.is_null()).then(|| CStr::from_ptr(err))) });
+            assert_eq!(std::str::from_utf8(&buf[..n]).unwrap(), json);
+            assert!(json.starts_with("{\"format\":\"chimera-laser\"") && json.contains("\"layer\":\"mouth\""));
+            assert!(chimera_max_video_laser_error(v).is_null());
+            // off: no JSON asked for, nothing built
+            chimera_max_video_laser_net(v, 0, host.as_ptr(), port, 0);
+            assert!(chimera_max_video_laser_frame(v, 0).is_null());
+            chimera_max_video_free(v);
+            drop(Box::from_raw(c));
+        }
+    }
+
+    #[test]
     fn speaking_reports_its_words_and_its_end() {
         let c = Chimera::new(48000.0);
         c.message_full("speak", &[f64::NAN, 3.0, f64::NAN], "I cats", "I have 3 cats").unwrap();
@@ -778,6 +811,11 @@ pub struct Video {
     drag: Option<Drag>,
     /// the size of the window the mouse coordinates come from, if it isn't the image's
     window: Option<(f64, f64)>,
+    /// the laser frames: sent here when a target is set, and the last one as text for Max
+    laser: laser::Sender,
+    laser_on: bool,
+    laser_json: CString,
+    laser_error: CString,
 }
 
 /// A handle being dragged: which, where the drag began (body cm), and the targets then.
@@ -789,7 +827,7 @@ struct Drag {
 
 impl Video {
     pub fn new(w: usize, h: usize) -> Video {
-        Video { head: head2d::Head2d::new(w, h), tele: VoiceTelemetry::default(), drag: None, window: None }
+        Video { head: head2d::Head2d::new(w, h), tele: VoiceTelemetry::default(), drag: None, window: None, laser: laser::Sender::new(), laser_on: false, laser_json: CString::default(), laser_error: CString::default() }
     }
 
     pub fn head(&self) -> &head2d::Head2d {
@@ -921,6 +959,86 @@ pub unsafe extern "C" fn chimera_max_video_mouse(h: *mut Chimera, v: *mut Video,
     }
     let (h, v) = unsafe { (&*h, &mut *v) };
     let _ = catch_unwind(AssertUnwindSafe(|| v.mouse(h, x, y, down != 0, shift != 0, handles_shown != 0)));
+}
+
+/// Record these layers for the laser from the next frame on (`head2d::layer`: 1 head, 2 mouth,
+/// 4 airway, 8 fibres, 16 text, 32 handles, 64 readouts, 128 trails, 256 particles,
+/// 512 turbulence); 0 records none.
+///
+/// # Safety
+/// `v` must be a live handle.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn chimera_max_video_laser(v: *mut Video, mask: u32) {
+    if !v.is_null() {
+        unsafe { &mut *v }.head.set_laser(mask);
+    }
+}
+
+/// Send each laser frame to `host`:`port` (`tcp` 1: TCP, else UDP) while `on` is 1; 0 stops.
+/// Cheap to call on every frame: only a change does anything.
+///
+/// # Safety
+/// `v` must be a live handle; `host` a C string or null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn chimera_max_video_laser_net(v: *mut Video, on: u32, host: *const c_char, port: u32, tcp: u32) {
+    if v.is_null() {
+        return;
+    }
+    let v = unsafe { &mut *v };
+    let host = if host.is_null() { String::new() } else { unsafe { CStr::from_ptr(host) }.to_string_lossy().into_owned() };
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        let target = (on != 0 && !host.is_empty() && port > 0 && port < 65536).then(|| laser::Target { host, port: port as u16, tcp: tcp != 0 });
+        v.laser_on = target.is_some();
+        v.laser.set_target(target);
+    }));
+}
+
+/// After a frame is drawn: its laser JSON (`head2d::Head2d::laser_json`), sent on if sending is
+/// on; returns the JSON if `want` is 1 (valid until the next call), else null.
+///
+/// # Safety
+/// `v` must be a live handle.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn chimera_max_video_laser_frame(v: *mut Video, want: u32) -> *const c_char {
+    if v.is_null() {
+        return std::ptr::null();
+    }
+    let v = unsafe { &mut *v };
+    if want == 0 && !v.laser_on {
+        return std::ptr::null();
+    }
+    let ok = catch_unwind(AssertUnwindSafe(|| {
+        let json = v.head.laser_json();
+        if v.laser_on {
+            v.laser.send(&json);
+        }
+        if want != 0 {
+            v.laser_json = CString::new(json).unwrap_or_default();
+        }
+    }));
+    if ok.is_err() || want == 0 {
+        return std::ptr::null();
+    }
+    v.laser_json.as_ptr()
+}
+
+/// A problem sending laser frames since the last call (valid until the next), or null.
+///
+/// # Safety
+/// `v` must be a live handle.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn chimera_max_video_laser_error(v: *mut Video) -> *const c_char {
+    if v.is_null() {
+        return std::ptr::null();
+    }
+    let v = unsafe { &mut *v };
+    match v.laser.take_error() {
+        Some(e) => {
+            v.laser_error = CString::new(e).unwrap_or_default();
+            v.laser_error.as_ptr()
+        }
+        None => std::ptr::null(),
+    }
 }
 
 /// The size of the window the mouse coordinates come from; 0 0: the image's own.
