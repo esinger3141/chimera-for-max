@@ -11,7 +11,7 @@ on:
     branches: [main]
     paths:
       - "max/**"
-      - "xmlplayer/**"
+      - "xmlplayer-for-max/**"
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
@@ -44,16 +44,18 @@ jobs:
           git -C "$RUNNER_TEMP/max-sdk-base" checkout c03a292
 
       - name: Tests
-        run: cargo test -p chimera-max -p xmlplayer
+        run: |
+          cargo test -p chimera-max
+          (cd xmlplayer-for-max && cargo test)
 
       - name: Build chimera~.mxo
         run: MAX_SDK="$RUNNER_TEMP/max-sdk-base" max/build.sh
 
       - name: Build xmlplayer.mxo
-        run: MAX_SDK="$RUNNER_TEMP/max-sdk-base" xmlplayer/build.sh
+        run: MAX_SDK="$RUNNER_TEMP/max-sdk-base" xmlplayer-for-max/build.sh
 
       - name: The help patches are what the make_help.py scripts write
         run: |
           python3 max/make_help.py
-          python3 xmlplayer/make_help.py
-          git diff --exit-code max/chimera/help max/chimera/patchers xmlplayer/package/help
+          python3 xmlplayer-for-max/make_help.py
+          git diff --exit-code max/chimera/help max/chimera/patchers xmlplayer-for-max/package/help

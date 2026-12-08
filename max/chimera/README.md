@@ -87,7 +87,7 @@ release. To change the release, edit `max/VERSION` and rebuild.
 
 While it sings, the third outlet sends `word <syllable>`, which also shows at the lips.
 
-To sing a MusicXML score, use `xmlplayer` (its own package, in `xmlplayer/` of this repository)
+To sing a MusicXML score, use `xmlplayer` (its own package: [xmlplayer-for-max](https://github.com/esinger3141/xmlplayer-for-max), also in `xmlplayer-for-max/` here)
 with the abstraction `chimera.xmlsing` (in this package's `patchers`):
 
 ```

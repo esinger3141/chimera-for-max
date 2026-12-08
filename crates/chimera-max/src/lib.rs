@@ -906,6 +906,13 @@ mod tests {
     }
 
     #[test]
+    fn the_sample_song_is_the_same_in_both_packages_and_the_test_folder() {
+        let song = include_str!("../../../max/chimera/help/chimera-song.musicxml");
+        assert_eq!(song, include_str!("../../../max/test/chimera-song.musicxml"));
+        assert_eq!(song, include_str!("../../../xmlplayer-for-max/package/help/xmlplayer-example.musicxml"));
+    }
+
+    #[test]
     fn lyrics_and_notes_sing_syllable_by_syllable() {
         let c = Chimera::new(48000.0);
         // hel-lo over two notes, legato, as xmlplayer sends them
