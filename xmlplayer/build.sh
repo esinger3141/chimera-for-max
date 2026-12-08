@@ -3,18 +3,17 @@
 # and, if mingw-w64 is installed (brew install mingw-w64), xmlplayer.mxe64 for 64-bit Windows.
 # Needs the Rust targets: rustup target add aarch64-apple-darwin x86_64-apple-darwin x86_64-pc-windows-gnu
 #
-#   xmlplayer/build.sh [--install | --package]
+#   ./build.sh [--install | --package]
 #
 # MAX_SDK points at a checkout of github.com/Cycling74/max-sdk-base (default: ~/Documents/max-sdk/max-sdk-base).
-# --package puts the result in xmlplayer/package/externals (committed, for people who don't build).
+# --package puts the result in package/externals (committed, for people who don't build).
 # --install copies it and the rest of the package (help, README) into ~/Documents/Max 9/Packages/xmlplayer.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/.." && pwd)
 SDK=${MAX_SDK:-$HOME/Documents/max-sdk/max-sdk-base}
 C74="$SDK/c74support"
-OUT="$ROOT/target/xmlplayer"
+OUT="$HERE/target/xmlplayer"
 BUNDLE="$OUT/xmlplayer.mxo"
 VERSION=$(head -1 "$HERE/VERSION")
 NUMBER=${VERSION%% *}
@@ -27,10 +26,10 @@ if [ ! -d "$C74/max-includes" ]; then
 fi
 
 for T in aarch64-apple-darwin x86_64-apple-darwin; do
-    cargo build --manifest-path "$ROOT/Cargo.toml" -p xmlplayer --profile plugin --target "$T"
+    cargo build --manifest-path "$HERE/Cargo.toml" -p xmlplayer --profile plugin --target "$T"
 done
 mkdir -p "$OUT"
-lipo -create "$ROOT/target/aarch64-apple-darwin/plugin/libxmlplayer.a" "$ROOT/target/x86_64-apple-darwin/plugin/libxmlplayer.a" \
+lipo -create "$HERE/target/aarch64-apple-darwin/plugin/libxmlplayer.a" "$HERE/target/x86_64-apple-darwin/plugin/libxmlplayer.a" \
     -output "$OUT/libxmlplayer.a"
 
 rm -rf "$BUNDLE"
@@ -66,7 +65,7 @@ WIN="$OUT/xmlplayer.mxe64"
 rm -f "$WIN"
 if command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1; then
     CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
-        cargo build --manifest-path "$ROOT/Cargo.toml" -p xmlplayer --profile plugin --target x86_64-pc-windows-gnu
+        cargo build --manifest-path "$HERE/Cargo.toml" -p xmlplayer --profile plugin --target x86_64-pc-windows-gnu
     cat > "$OUT/xmlplayer.rc" <<RC
 1 VERSIONINFO
 FILEVERSION $MAJOR,$MINOR,0,0
@@ -94,7 +93,7 @@ RC
     # the SDK's headers warn about themselves under gcc (C74DebugBreak redefined, which no flag silences)
     x86_64-w64-mingw32-gcc -O2 -shared -DWIN_VERSION -DWIN_EXT_VERSION -D_CRT_SECURE_NO_WARNINGS -DXMLPLAYER_VERSION="\"v$VERSION\"" \
         -Wno-multichar -I"$C74" -I"$C74/max-includes" \
-        "$HERE/xmlplayer.c" "$OUT/xmlplayer_rc.o" "$ROOT/target/x86_64-pc-windows-gnu/plugin/libxmlplayer.a" \
+        "$HERE/xmlplayer.c" "$OUT/xmlplayer_rc.o" "$HERE/target/x86_64-pc-windows-gnu/plugin/libxmlplayer.a" \
         "$C74/max-includes/x64/MaxAPI.lib" \
         -static -static-libgcc -s \
         -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization \

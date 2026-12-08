@@ -5,7 +5,7 @@ score's tempo, dynamics, MIDI setup, lyrics and staff text, timed on Max's sched
 is plain Max data, so it can drive anything: `noteout`, a synth, a sampler, Jitter, or the voice
 `chimera~` (through `chimera.xmlsing`, in the chimera package).
 
-(c) 2026 Eric Singer. MIT License. Source: https://github.com/esinger3141/chimera-for-max/tree/main/xmlplayer
+(c) 2026 Eric Singer. MIT License. Source: https://github.com/esinger3141/xmlplayer-for-max
 
 ## Install
 

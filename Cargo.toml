@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/chimera", "crates/chimera-wasm", "crates/chimera-cli", "crates/chimera-plugin", "crates/chimera-max", "xmlplayer"]
+members = ["crates/chimera", "crates/chimera-wasm", "crates/chimera-cli", "crates/chimera-plugin", "crates/chimera-max"]
+# xmlplayer-for-max is its own workspace (and its own repository)
+exclude = ["xmlplayer-for-max"]
 
 [workspace.package]
 version = "0.2.1"

@@ -2,8 +2,9 @@
 name = "xmlplayer"
 description = "Reads MusicXML and plays it as notes, controllers, raw MIDI and text (lyrics, staff text): the Rust side of the Max object xmlplayer"
 version = "0.1.0-beta"
-edition.workspace = true
-license.workspace = true
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/esinger3141/xmlplayer-for-max"
 publish = false
 
 [lib]
@@ -12,3 +13,17 @@ crate-type = ["staticlib", "rlib"]
 [dependencies]
 roxmltree = "0.20"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+
+# its own workspace: it builds on its own (and is left out of any repository it sits in)
+[workspace]
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+debug = false
+
+# inside Max: a panic unwinds (the C ABI catches it) instead of taking Max down
+[profile.plugin]
+inherits = "release"
+panic = "unwind"

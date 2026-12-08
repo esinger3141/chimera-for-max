@@ -427,5 +427,5 @@ void ext_main(void* r)
 
     class_register(CLASS_BOX, c);
     xmlplayer_class = c;
-    post("xmlplayer " XMLPLAYER_VERSION " https://github.com/esinger3141/chimera-for-max (xmlplayer/)");
+    post("xmlplayer " XMLPLAYER_VERSION " https://github.com/esinger3141/xmlplayer-for-max");
 }

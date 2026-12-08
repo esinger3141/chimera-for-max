@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Write xmlplayer's help patch (package/help/xmlplayer.maxhelp). Edit this file, not the patch:
-`python3 xmlplayer/make_help.py`."""
+`python3 make_help.py`."""
 
 import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERSION = "v" + open(os.path.join(HERE, "VERSION")).read().strip()
-REPO = "https://github.com/esinger3141/chimera-for-max/tree/main/xmlplayer"
+REPO = "https://github.com/esinger3141/xmlplayer-for-max"
 W, H = 860, 640
 
 

@@ -643,9 +643,6 @@ pub(crate) mod tests {
     #[test]
     fn the_example_song_plays_its_words_lyrics_and_staff_text() {
         let xml = include_str!("../package/help/xmlplayer-example.musicxml");
-        // the same song in chimera~'s help and its test folder
-        assert_eq!(xml, include_str!("../../max/chimera/help/chimera-song.musicxml"));
-        assert_eq!(xml, include_str!("../../max/test/chimera-song.musicxml"));
         let s = plan(xml, Options { mono: true, ..Options::default() }).unwrap();
         assert_eq!((s.notes, s.measures.len()), (12, 6));
         assert!((s.length - 6.0 * 4.0 * 60.0 / 96.0).abs() < 1e-9);
