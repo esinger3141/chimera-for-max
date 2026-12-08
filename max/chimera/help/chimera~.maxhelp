@@ -2900,11 +2900,1270 @@
    },
    {
     "box": {
-     "id": "tab-voice",
+     "id": "tab-score",
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
       140.0,
+      80.0,
+      22.0
+     ],
+     "numinlets": 0,
+     "numoutlets": 0,
+     "text": "p score",
+     "patcher": {
+      "fileversion": 1,
+      "appversion": {
+       "major": 9,
+       "minor": 0,
+       "revision": 0,
+       "architecture": "x64",
+       "modernui": 1
+      },
+      "classnamespace": "box",
+      "rect": [
+       0.0,
+       26.0,
+       840,
+       660
+      ],
+      "gridsize": [
+       15.0,
+       15.0
+      ],
+      "default_fontsize": 12.0,
+      "showontab": 1,
+      "boxes": [
+       {
+        "box": {
+         "id": "obj-1",
+         "maxclass": "panel",
+         "patching_rect": [
+          0.0,
+          0.0,
+          840.0,
+          118.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "bgcolor": [
+          0.075,
+          0.09,
+          0.125,
+          1.0
+         ],
+         "border": 0,
+         "rounded": 0,
+         "background": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-2",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          8.0,
+          200.0,
+          40.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "chimera~",
+         "fontsize": 30.0,
+         "fontface": 1,
+         "textcolor": [
+          0.42,
+          0.82,
+          1.0,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-3",
+         "maxclass": "comment",
+         "patching_rect": [
+          160.0,
+          14.0,
+          560.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
+         "fontsize": 14.0,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-4",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          46.0,
+          812.0,
+          36.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "fontsize": 12.0,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-5",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          84.0,
+          66.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "chimera~",
+         "fontsize": 12.0,
+         "fontface": 1,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-6",
+         "maxclass": "textbutton",
+         "patching_rect": [
+          78.0,
+          84.0,
+          330.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 3,
+         "outlettype": [
+          "",
+          "",
+          "int"
+         ],
+         "text": "https://github.com/esinger3141/chimera-for-max",
+         "fontsize": 12.0,
+         "bgcolor": [
+          0.075,
+          0.09,
+          0.125,
+          1.0
+         ],
+         "bgovercolor": [
+          0.12,
+          0.15,
+          0.21,
+          1.0
+         ],
+         "textcolor": [
+          0.55,
+          0.78,
+          1.0,
+          1.0
+         ],
+         "textovercolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ],
+         "border": 0,
+         "rounded": 0.0,
+         "align": 0,
+         "parameter_enable": 0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-7",
+         "maxclass": "newobj",
+         "patching_rect": [
+          78.0,
+          84.0,
+          30.6,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          "bang"
+         ],
+         "text": "t b",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-8",
+         "maxclass": "message",
+         "patching_rect": [
+          78.0,
+          84.0,
+          482.0,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-9",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          100.0,
+          340.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
+         "fontsize": 12.0,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-10",
+         "maxclass": "textbutton",
+         "patching_rect": [
+          345.0,
+          100.0,
+          330.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 3,
+         "outlettype": [
+          "",
+          "",
+          "int"
+         ],
+         "text": "https://github.com/jamesondh/chimera-vocal-synth",
+         "fontsize": 12.0,
+         "bgcolor": [
+          0.075,
+          0.09,
+          0.125,
+          1.0
+         ],
+         "bgovercolor": [
+          0.12,
+          0.15,
+          0.21,
+          1.0
+         ],
+         "textcolor": [
+          0.55,
+          0.78,
+          1.0,
+          1.0
+         ],
+         "textovercolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ],
+         "border": 0,
+         "rounded": 0.0,
+         "align": 0,
+         "parameter_enable": 0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-11",
+         "maxclass": "newobj",
+         "patching_rect": [
+          345.0,
+          100.0,
+          30.6,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          "bang"
+         ],
+         "text": "t b",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-12",
+         "maxclass": "message",
+         "patching_rect": [
+          345.0,
+          100.0,
+          496.40000000000003,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": ";max launchbrowser https://github.com/jamesondh/chimera-vocal-synth",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-13",
+         "maxclass": "newobj",
+         "patching_rect": [
+          15.0,
+          602.0,
+          95.4,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "s ---chimera"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-14",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          132.0,
+          400.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Sing a MusicXML score",
+         "fontface": 1,
+         "fontsize": 14.0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-15",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          156.0,
+          410.0,
+          66.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "chimera~ reads the notes, rhythms, tempo and lyrics of a .musicxml, .xml or .mxl file (MuseScore: File > Export > MusicXML) and sings them by itself. Turn audio on (basic tab): the score keeps time by the voice."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-16",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          228.0,
+          201.20000000000002,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "read chimera-song.musicxml"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-17",
+         "maxclass": "comment",
+         "patching_rect": [
+          210.0,
+          230.0,
+          220.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "the sample, next to this help file"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-18",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          256.0,
+          42.8,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "read"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-19",
+         "maxclass": "comment",
+         "patching_rect": [
+          210.0,
+          258.0,
+          220.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "choose a file"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-20",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          284.0,
+          42.8,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "play"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-21",
+         "maxclass": "comment",
+         "patching_rect": [
+          210.0,
+          286.0,
+          220.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "from the start"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-22",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          312.0,
+          57.2,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "play 3"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-23",
+         "maxclass": "comment",
+         "patching_rect": [
+          210.0,
+          314.0,
+          220.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "from measure 3"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-24",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          340.0,
+          42.8,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "stop"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-25",
+         "maxclass": "comment",
+         "patching_rect": [
+          210.0,
+          342.0,
+          220.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": ""
+        }
+       },
+       {
+        "box": {
+         "id": "obj-26",
+         "maxclass": "flonum",
+         "patching_rect": [
+          15.0,
+          374.0,
+          62.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 2,
+         "outlettype": [
+          "",
+          "bang"
+         ],
+         "parameter_enable": 0,
+         "format": 6,
+         "minimum": 0.25,
+         "maximum": 4.0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-27",
+         "maxclass": "newobj",
+         "patching_rect": [
+          85.0,
+          374.0,
+          102.60000000000001,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "prepend speed"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-28",
+         "maxclass": "comment",
+         "patching_rect": [
+          210.0,
+          376.0,
+          220.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "speed: 1 the written tempo"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-29",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          412.0,
+          57.2,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "part 1"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-30",
+         "maxclass": "message",
+         "patching_rect": [
+          85.0,
+          412.0,
+          57.2,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "part 2"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-31",
+         "maxclass": "message",
+         "patching_rect": [
+          155.0,
+          412.0,
+          64.4,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "verse 1"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-32",
+         "maxclass": "message",
+         "patching_rect": [
+          225.0,
+          412.0,
+          64.4,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "verse 2"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-33",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          440.0,
+          410.0,
+          36.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "part: which part sings (default: the first with lyrics). verse: which line of lyrics."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-34",
+         "maxclass": "comment",
+         "patching_rect": [
+          450.0,
+          132.0,
+          340.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Lyrics",
+         "fontface": 1,
+         "fontsize": 14.0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-35",
+         "maxclass": "comment",
+         "patching_rect": [
+          450.0,
+          156.0,
+          360.0,
+          96.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "One syllable a note, as notation writes them (hel- lo), or whole words. A note with no lyric carries the vowel before it to its pitch. A note whose lyric has several syllables (\"beautiful\", \"good-night\") sings them all within the note. Ties make one long note; notes without a rest between them are sung legato."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-36",
+         "maxclass": "comment",
+         "patching_rect": [
+          450.0,
+          260.0,
+          340.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Staff text sets the voice",
+         "fontface": 1,
+         "fontsize": 14.0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-37",
+         "maxclass": "comment",
+         "patching_rect": [
+          450.0,
+          284.0,
+          360.0,
+          140.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Staff text that names parameters sets them where it stands: jaw 1.2 breathiness 0.4. Any message name with a number works (voice and mouth tabs); other text (dolce, Allegro) is ignored. In the file it is <direction><direction-type><words>jaw 1.2</words>... before the note. While a vowel is sung the lyric shapes the mouth: jaw, tongue and lips move only a little; the voice's settings (breathiness, tension, brightness...) and vibratoDepth apply fully."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-38",
+         "maxclass": "comment",
+         "patching_rect": [
+          450.0,
+          432.0,
+          340.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "As it plays (third outlet)",
+         "fontface": 1,
+         "fontsize": 14.0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-39",
+         "maxclass": "newobj",
+         "patching_rect": [
+          450.0,
+          458.0,
+          88.2,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "r ---params"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-40",
+         "maxclass": "newobj",
+         "patching_rect": [
+          450.0,
+          486.0,
+          180.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 4,
+         "outlettype": [
+          "",
+          "",
+          "",
+          ""
+         ],
+         "text": "route playing measure word"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-41",
+         "maxclass": "toggle",
+         "patching_rect": [
+          450.0,
+          516.0,
+          22.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          "int"
+         ],
+         "parameter_enable": 0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-42",
+         "maxclass": "comment",
+         "patching_rect": [
+          476.0,
+          518.0,
+          60.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "playing"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-43",
+         "maxclass": "newobj",
+         "patching_rect": [
+          450.0,
+          546.0,
+          80.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "prepend set"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-44",
+         "maxclass": "message",
+         "patching_rect": [
+          540.0,
+          546.0,
+          120.0,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": ""
+        }
+       },
+       {
+        "box": {
+         "id": "obj-45",
+         "maxclass": "comment",
+         "patching_rect": [
+          670.0,
+          548.0,
+          80.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "measure"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-46",
+         "maxclass": "newobj",
+         "patching_rect": [
+          450.0,
+          574.0,
+          80.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "prepend set"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-47",
+         "maxclass": "message",
+         "patching_rect": [
+          540.0,
+          574.0,
+          120.0,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": ""
+        }
+       },
+       {
+        "box": {
+         "id": "obj-48",
+         "maxclass": "comment",
+         "patching_rect": [
+          670.0,
+          576.0,
+          80.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "word"
+        }
+       }
+      ],
+      "lines": [
+       {
+        "patchline": {
+         "source": [
+          "obj-6",
+          0
+         ],
+         "destination": [
+          "obj-7",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-7",
+          0
+         ],
+         "destination": [
+          "obj-8",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-10",
+          0
+         ],
+         "destination": [
+          "obj-11",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-11",
+          0
+         ],
+         "destination": [
+          "obj-12",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-16",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-18",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-20",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-22",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-24",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-26",
+          0
+         ],
+         "destination": [
+          "obj-27",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-27",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-29",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-30",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-31",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-32",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-39",
+          0
+         ],
+         "destination": [
+          "obj-40",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-40",
+          0
+         ],
+         "destination": [
+          "obj-41",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-40",
+          1
+         ],
+         "destination": [
+          "obj-43",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-43",
+          0
+         ],
+         "destination": [
+          "obj-44",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-40",
+          2
+         ],
+         "destination": [
+          "obj-46",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-46",
+          0
+         ],
+         "destination": [
+          "obj-47",
+          0
+         ],
+         "hidden": 1
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "box": {
+     "id": "tab-voice",
+     "maxclass": "newobj",
+     "patching_rect": [
+      10.0,
+      165.0,
       80.0,
       22.0
      ],
@@ -5342,7 +6601,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      165.0,
+      190.0,
       80.0,
       22.0
      ],
@@ -8798,7 +10057,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      190.0,
+      215.0,
       80.0,
       22.0
      ],
@@ -10431,7 +11690,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      215.0,
+      240.0,
       80.0,
       22.0
      ],
@@ -12432,7 +13691,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      240.0,
+      265.0,
       80.0,
       22.0
      ],
@@ -13484,7 +14743,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      265.0,
+      290.0,
       80.0,
       22.0
      ],

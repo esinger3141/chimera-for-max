@@ -12,7 +12,7 @@ use chimera::phonetics::planner::{self, PhraseInput, PlanOptions, plan_phrases};
 use chimera::phonetics::{Intonation, Plan, finnish, turkish};
 
 /// The pronouncing dictionary, parsed once (the plugin's `g2p()`).
-fn g2p() -> &'static EnglishG2P {
+pub(crate) fn g2p() -> &'static EnglishG2P {
     static G2P: OnceLock<EnglishG2P> = OnceLock::new();
     G2P.get_or_init(|| {
         static GZ: &[u8] = include_bytes!("../../../public/data/cmudict.txt.gz");
@@ -51,6 +51,12 @@ impl Lang {
 
     pub fn code(self) -> &'static str {
         ["en", "tr", "fi"][self as usize]
+    }
+
+    /// The engine's lyric reader for this language.
+    pub fn lyrics(self) -> chimera::phonetics::syllables::Lang {
+        use chimera::phonetics::syllables::Lang as L;
+        [L::En, L::Tr, L::Fi][self as usize]
     }
 }
 

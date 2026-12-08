@@ -314,6 +314,62 @@ ARTIC = [
 ]
 
 
+def score():
+    p = Patch()
+    p.banner()
+    s = sender(p, 15, TOP + 470)
+    p.title(15, TOP, "Sing a MusicXML score")
+    p.comment(15, TOP + 24, "chimera~ reads the notes, rhythms, tempo and lyrics of a .musicxml, .xml or .mxl file "
+              "(MuseScore: File > Export > MusicXML) and sings them by itself. Turn audio on (basic tab): "
+              "the score keeps time by the voice.", 410, 66)
+    y = TOP + 96
+    for t, what in [("read chimera-song.musicxml", "the sample, next to this help file"),
+                    ("read", "choose a file"),
+                    ("play", "from the start"),
+                    ("play 3", "from measure 3"),
+                    ("stop", "")]:
+        p.wire(p.msg(15, y, t), s)
+        p.comment(210, y + 2, what, 220)
+        y += 28
+    f = p.flonum(15, y + 6, 0.25, 4.0)
+    pr = p.obj(85, y + 6, "prepend speed")
+    p.wire(f, pr)
+    p.wire(pr, s)
+    p.comment(210, y + 8, "speed: 1 the written tempo", 220)
+    y += 44
+    for i, t in enumerate(["part 1", "part 2", "verse 1", "verse 2"]):
+        p.wire(p.msg(15 + i * 70, y, t), s)
+    p.comment(15, y + 28, "part: which part sings (default: the first with lyrics). verse: which line of lyrics.", 410, 36)
+
+    x = 450
+    p.title(x, TOP, "Lyrics", 340)
+    p.comment(x, TOP + 24, "One syllable a note, as notation writes them (hel- lo), or whole words. A note with no "
+              "lyric carries the vowel before it to its pitch. A note whose lyric has several syllables "
+              "(\"beautiful\", \"good-night\") sings them all within the note. Ties make one long note; "
+              "notes without a rest between them are sung legato.", 360, 96)
+    p.title(x, TOP + 128, "Staff text sets the voice", 340)
+    p.comment(x, TOP + 152, "Staff text that names parameters sets them where it stands: jaw 1.2 breathiness 0.4. "
+              "Any message name with a number works (voice and mouth tabs); other text (dolce, Allegro) is "
+              "ignored. In the file it is <direction><direction-type><words>jaw 1.2</words>... before the note. "
+              "While a vowel is sung the lyric shapes the mouth: jaw, tongue and lips move only a little; the "
+              "voice's settings (breathiness, tension, brightness...) and vibratoDepth apply fully.", 360, 140)
+    p.title(x, TOP + 300, "As it plays (third outlet)", 340)
+    r = p.obj(x, TOP + 326, "r ---params")
+    rt = p.obj(x, TOP + 354, "route playing measure word", w=180, outs=4)
+    p.wire(r, rt)
+    tg = p.toggle(x, TOP + 384)
+    p.wire(rt, tg, 0)
+    p.comment(x + 26, TOP + 386, "playing", 60)
+    for i, (label, out) in enumerate([("measure", 1), ("word", 2)]):
+        yy = TOP + 414 + i * 28
+        ps = p.obj(x, yy, "prepend set", w=80)
+        m = p.msg(x + 90, yy, "", w=120)
+        p.wire(rt, ps, out)
+        p.wire(ps, m)
+        p.comment(x + 220, yy + 2, label, 80)
+    return p
+
+
 def voice():
     p = Patch()
     p.banner()
@@ -574,7 +630,7 @@ def outlet():
 
 def main():
     root = Patch()
-    tabs = [("basic", basic()), ("speech", speech()), ("voice", voice()), ("mouth", mouth()),
+    tabs = [("basic", basic()), ("speech", speech()), ("score", score()), ("voice", voice()), ("mouth", mouth()),
             ("video", video()), ("laser", laser()), ("beats", beats()), ("outlet", outlet())]
     for i, (name, tab) in enumerate(tabs):
         b = {

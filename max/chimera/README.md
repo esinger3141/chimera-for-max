@@ -75,6 +75,44 @@ The help patch has a tab for each topic:
 Send `help` to `chimera~` to print every message in the Max window, and `version` to print its
 release. To change the release, edit `max/VERSION` and rebuild.
 
+## Singing a score
+
+`chimera~` sings a MusicXML score by itself: the notes, rhythms, tempo and lyrics of one part,
+plus staff text that sets the voice. Export from MuseScore (File > Export > MusicXML), or use any
+`.musicxml`, `.xml` or `.mxl` file. The help's score tab and `max/test/` show it with a sample song.
+
+| Message | |
+|---|---|
+| `read [file]` | read a score (no file: a dialog); posts its title, part, notes and length |
+| `play [measure]` | sing from the start, or from a measure as the score numbers it |
+| `stop` | stop |
+| `speed x` | 0.25..4, 1 is the written tempo |
+| `part n`, `verse n` | which part sings (default: the first with lyrics), which lyric line |
+
+While it plays, the third outlet sends `playing 1`, `measure n`, `word <syllable>` and
+`playing 0`. Audio must be on: the score keeps time by the voice.
+
+Lyrics are one syllable a note (as notation writes them) or whole words. A note with no lyric
+carries the previous vowel on to its pitch. A note whose lyric has several syllables
+("beautiful", "good-night") sings them all within the note. Ties make one long note, and notes
+with no rest between them are sung legato. Repeats are not followed. Grace notes, chord notes
+beyond the first, and voices other than the part's first are skipped.
+
+Staff text that names parameters sets them at that point in the score: `jaw 1.2 breathiness 0.4`
+(also `jaw=1.2, breathiness: 0.4`). Any articulator or source parameter works, plus `tipFree` and
+`bend`. Other text such as "dolce" is ignored, and a mistake such as an unknown name is reported
+when the score is read. In the file, staff text is a `<direction>` before the note:
+
+```xml
+<direction placement="above">
+  <direction-type><words>jaw 1.2 breathiness 0.4</words></direction-type>
+</direction>
+```
+
+While a vowel is sung, the lyric shapes the mouth, so staff text moves the jaw, tongue and lips
+only a little. The source settings (breathiness, tension, fry, roughness, brightness, drift)
+apply in full, as do `vibratoDepth` and the parts of the mouth vowels leave alone (velum, larynx).
+
 ## Laser output
 
 Each `bang` that draws the head can also give its lines as vector strokes, for laser software
