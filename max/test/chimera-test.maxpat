@@ -12,7 +12,7 @@
   "rect": [
    100.0,
    100.0,
-   700.0,
+   820.0,
    470.0
   ],
   "gridsize": [
@@ -35,7 +35,7 @@
      "numinlets": 1,
      "numoutlets": 0,
      "outlettype": [],
-     "text": "xmlplayer -> chimera.xmlsing -> chimera~. Audio on, then play. Put your own MusicXML in this folder and change the read message. Needs the xmlplayer and chimera packages installed."
+     "text": "xmlplayer -> chimera.xmlsing -> chimera~. Audio on, then play. Put your own MusicXML in this folder and change @file. Needs the xmlplayer and chimera packages installed."
     }
    },
    {
@@ -55,30 +55,12 @@
    },
    {
     "box": {
-     "id": "obj-3",
-     "maxclass": "newobj",
-     "patching_rect": [
-      260.0,
-      50.0,
-      66.6,
-      22.0
-     ],
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      "bang"
-     ],
-     "text": "loadbang"
-    }
-   },
-   {
-    "box": {
      "id": "obj-4",
      "maxclass": "newobj",
      "patching_rect": [
       15.0,
       190.0,
-      200.0,
+      330.0,
       22.0
      ],
      "numinlets": 1,
@@ -90,25 +72,7 @@
       "",
       "int"
      ],
-     "text": "xmlplayer @part 1 @mono 1"
-    }
-   },
-   {
-    "box": {
-     "id": "obj-5",
-     "maxclass": "message",
-     "patching_rect": [
-      15.0,
-      105.0,
-      201.20000000000002,
-      22.0
-     ],
-     "numinlets": 2,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "text": "read chimera-song.musicxml"
+     "text": "xmlplayer @file chimera-song.musicxml @part 1 @mono 1"
     }
    },
    {
@@ -134,7 +98,7 @@
      "id": "obj-7",
      "maxclass": "message",
      "patching_rect": [
-      85.0,
+      65.8,
       135.0,
       42.8,
       22.0
@@ -152,7 +116,7 @@
      "id": "obj-8",
      "maxclass": "message",
      "patching_rect": [
-      155.0,
+      116.6,
       135.0,
       57.2,
       22.0
@@ -170,7 +134,7 @@
      "id": "obj-9",
      "maxclass": "message",
      "patching_rect": [
-      225.0,
+      181.8,
       135.0,
       42.8,
       22.0
@@ -188,7 +152,7 @@
      "id": "obj-10",
      "maxclass": "message",
      "patching_rect": [
-      295.0,
+      232.60000000000002,
       135.0,
       86.0,
       22.0
@@ -206,7 +170,7 @@
      "id": "obj-11",
      "maxclass": "message",
      "patching_rect": [
-      365.0,
+      326.6,
       135.0,
       64.4,
       22.0
@@ -422,7 +386,7 @@
      "id": "obj-23",
      "maxclass": "newobj",
      "patching_rect": [
-      300.0,
+      410.0,
       190.0,
       180.0,
       22.0
@@ -443,7 +407,7 @@
      "id": "obj-24",
      "maxclass": "toggle",
      "patching_rect": [
-      300.0,
+      410.0,
       220.0,
       22.0,
       22.0
@@ -461,7 +425,7 @@
      "id": "obj-25",
      "maxclass": "newobj",
      "patching_rect": [
-      330.0,
+      440.0,
       220.0,
       80.0,
       22.0
@@ -479,7 +443,7 @@
      "id": "obj-26",
      "maxclass": "message",
      "patching_rect": [
-      420.0,
+      530.0,
       220.0,
       140.0,
       22.0
@@ -497,7 +461,7 @@
      "id": "obj-27",
      "maxclass": "comment",
      "patching_rect": [
-      565.0,
+      675.0,
       222.0,
       70.0,
       20.0
@@ -513,7 +477,7 @@
      "id": "obj-28",
      "maxclass": "newobj",
      "patching_rect": [
-      330.0,
+      440.0,
       248.0,
       80.0,
       22.0
@@ -531,7 +495,7 @@
      "id": "obj-29",
      "maxclass": "message",
      "patching_rect": [
-      420.0,
+      530.0,
       248.0,
       140.0,
       22.0
@@ -549,7 +513,7 @@
      "id": "obj-30",
      "maxclass": "comment",
      "patching_rect": [
-      565.0,
+      675.0,
       250.0,
       70.0,
       20.0
@@ -565,7 +529,7 @@
      "id": "obj-31",
      "maxclass": "newobj",
      "patching_rect": [
-      490.0,
+      600.0,
       190.0,
       117.0,
       22.0
@@ -578,30 +542,6 @@
    }
   ],
   "lines": [
-   {
-    "patchline": {
-     "source": [
-      "obj-3",
-      0
-     ],
-     "destination": [
-      "obj-5",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-5",
-      0
-     ],
-     "destination": [
-      "obj-4",
-      0
-     ]
-    }
-   },
    {
     "patchline": {
      "source": [

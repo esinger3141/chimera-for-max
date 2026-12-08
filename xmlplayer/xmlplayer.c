@@ -7,7 +7,8 @@
       ctrl       value controller, like ctlout's list
       raw MIDI   bytes, one int each, for midiparse or midiout
       text       messages: lyric, word, text, param, measure, tempo, playing, program, and the
-                 score's description (title, parts, part, measures, length)
+                 score's description (title, parts, part, measures, length), then done, after
+                 each file is read
       channel    the MIDI channel (1..16) of what comes next out of the other outlets
 */
 
@@ -55,6 +56,8 @@ typedef struct _xmlplayer {
     void* midi_out;
     void* text_out;
     void* channel_out;
+    /* the score file (@file, or the last read): read when set, at instantiation too */
+    t_symbol* file;
     long part;
     long verse;
     long mono;
@@ -162,20 +165,52 @@ static void xmlplayer_tick(t_xmlplayer* x)
     }
 }
 
-static void xmlplayer_doread(t_xmlplayer* x, t_symbol* s, long argc, t_atom* argv)
+/* read a score by name, on Max's search path or as a whole path. A file that isn't there is noted
+   in the Max window, not an error. */
+static void xmlplayer_load(t_xmlplayer* x, t_symbol* file)
 {
     char name[MAX_PATH_CHARS];
     char full[MAX_PATH_CHARS];
     short vol = 0;
     t_fourcc type = 0;
-    name[0] = 0;
+    if (!file || file == gensym("")) {
+        return;
+    }
+    strncpy_zero(name, file->s_name, MAX_PATH_CHARS);
+    if (locatefile_extended(name, &vol, &type, NULL, 0) && path_frompathname(file->s_name, &vol, name)) {
+        object_post((t_object*)x, "no file %s: no score loaded", file->s_name);
+        return;
+    }
+    if (path_toabsolutesystempath(vol, name, full) != MAX_ERR_NONE) {
+        object_post((t_object*)x, "no file %s: no score loaded", file->s_name);
+        return;
+    }
+    clock_unset(x->clock);
+    xmlplayer_report(x, xmlplayer_read(x->player, full));
+    /* its description, then done (from the player) */
+    xmlplayer_drain(x);
+}
+
+/* @file, deferred: the file named, if any */
+static void xmlplayer_loadfile(t_xmlplayer* x, t_symbol* s, long argc, t_atom* argv)
+{
+    xmlplayer_load(x, x->file);
+}
+
+/* read [file], deferred (a dialog needs the main thread): the file named, or one chosen in a dialog */
+static void xmlplayer_doread(t_xmlplayer* x, t_symbol* s, long argc, t_atom* argv)
+{
     if (argc > 0 && atom_gettype(argv) == A_SYM && atom_getsym(argv) != gensym("")) {
-        strncpy_zero(name, atom_getsym(argv)->s_name, MAX_PATH_CHARS);
-        if (locatefile_extended(name, &vol, &type, NULL, 0)) {
-            object_error((t_object*)x, "read: can't find %s", atom_getsym(argv)->s_name);
-            return;
-        }
-    } else if (open_dialog(name, &vol, &type, NULL, 0)) {
+        x->file = atom_getsym(argv);
+        xmlplayer_load(x, x->file);
+        return;
+    }
+    char name[MAX_PATH_CHARS];
+    char full[MAX_PATH_CHARS];
+    short vol = 0;
+    t_fourcc type = 0;
+    name[0] = 0;
+    if (open_dialog(name, &vol, &type, NULL, 0)) {
         /* cancelled */
         return;
     }
@@ -183,15 +218,24 @@ static void xmlplayer_doread(t_xmlplayer* x, t_symbol* s, long argc, t_atom* arg
         object_error((t_object*)x, "read: can't open %s", name);
         return;
     }
-    clock_unset(x->clock);
-    xmlplayer_report(x, xmlplayer_read(x->player, full));
-    xmlplayer_drain(x);
+    x->file = gensym(full);
+    xmlplayer_load(x, x->file);
 }
 
-/* read [file]: no file, a dialog (which needs the main thread: deferred) */
 static void xmlplayer_readmsg(t_xmlplayer* x, t_symbol* s, long argc, t_atom* argv)
 {
     defer(x, (method)xmlplayer_doread, s, (short)argc, argv);
+}
+
+/* @file <name>: read it after the patch has finished loading (so the outlets are connected).
+   Blank: nothing, never a dialog (read with no name opens one). */
+static t_max_err xmlplayer_file_set(t_xmlplayer* x, void* attr, long argc, t_atom* argv)
+{
+    x->file = argc > 0 && atom_gettype(argv) == A_SYM ? atom_getsym(argv) : gensym("");
+    if (x->file != gensym("")) {
+        defer_low(x, (method)xmlplayer_loadfile, NULL, 0, NULL);
+    }
+    return MAX_ERR_NONE;
 }
 
 /* play [measure]: from the start, or a measure as the score numbers it */
@@ -282,7 +326,7 @@ static t_max_err xmlplayer_speed_set(t_xmlplayer* x, void* attr, long argc, t_at
 static void xmlplayer_assist(t_xmlplayer* x, void* b, long m, long a, char* s)
 {
     if (m == ASSIST_INLET) {
-        strcpy(s, "read [file], play [measure], bang, stop, info; @part @verse @mono @speed @loop");
+        strcpy(s, "read [file] (no file: a dialog), play [measure], bang, stop, info; @file @part @verse @mono @speed @loop");
         return;
     }
     switch (a) {
@@ -296,7 +340,7 @@ static void xmlplayer_assist(t_xmlplayer* x, void* b, long m, long a, char* s)
         strcpy(s, "(int) raw MIDI bytes, for midiparse or midiout");
         break;
     case 3:
-        strcpy(s, "(anything) lyric word text param measure tempo playing program; title parts part measures length");
+        strcpy(s, "(anything) lyric word text param measure tempo playing program; title parts part measures length done");
         break;
     default:
         strcpy(s, "(int) MIDI channel of what follows, 1-16");
@@ -316,6 +360,7 @@ static void* xmlplayer_new_obj(t_symbol* s, long argc, t_atom* argv)
     x->mono = 0;
     x->loop = 0;
     x->speed = 1.0;
+    x->file = gensym("");
     x->clock = NULL;
     /* outlets are made right to left */
     x->channel_out = intout(x);
@@ -354,6 +399,11 @@ void ext_main(void* r)
     class_addmethod(c, (method)xmlplayer_infomsg, "info", 0);
     class_addmethod(c, (method)xmlplayer_assist, "assist", A_CANT, 0);
 
+    CLASS_ATTR_SYM(c, "file", 0, t_xmlplayer, file);
+    CLASS_ATTR_LABEL(c, "file", 0, "MusicXML file, read when set (.musicxml, .xml, .mxl)");
+    CLASS_ATTR_ACCESSORS(c, "file", NULL, xmlplayer_file_set);
+    CLASS_ATTR_STYLE(c, "file", 0, "file");
+    CLASS_ATTR_SAVE(c, "file", 0);
     CLASS_ATTR_LONG(c, "part", 0, t_xmlplayer, part);
     CLASS_ATTR_LABEL(c, "part", 0, "Part to play (0: every part)");
     CLASS_ATTR_ACCESSORS(c, "part", NULL, xmlplayer_long_set);

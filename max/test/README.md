@@ -12,8 +12,8 @@ tie across the bar, and staff text that sets the voice (`breathiness 0.2 vibrato
 `jaw 1.4 brightness 0.5`). The same file is in both packages' help folders; a test checks they
 match.
 
-To try your own score, put its `.musicxml`, `.xml` or `.mxl` here and change the `read`
-message, or click `read` for a dialog. `@part 1` picks the part that sings. Staff text is a
+To try your own score, put its `.musicxml`, `.xml` or `.mxl` here and change `@file`
+in the xmlplayer box, or click `read` for a dialog. `@part 1` picks the part that sings. Staff text is a
 `<direction>` before the note:
 
 ```xml

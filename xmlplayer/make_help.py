@@ -45,12 +45,12 @@ class Patch:
 
 def main():
     p = Patch()
-    p.comment(15, 10, "xmlplayer", 200, 36, fontsize=26.0, fontface=1)
+    p.comment(15, 10, "xmlplayer", 130, 36, fontsize=26.0, fontface=1)
     p.comment(150, 18, VERSION + "  ·  plays MusicXML scores as notes, controllers, MIDI and text", 600, 20, fontsize=13.0)
     p.comment(15, 46, "Reads .musicxml, .xml and .mxl (MuseScore: File > Export > MusicXML) and plays every part "
               "on its MIDI channel, on Max's clock. " + REPO, 820, 36)
 
-    xp = p.obj(15, 260, "xmlplayer @part 0 @mono 0", w=330, ins=1, outs=5, types=["list", "list", "int", "", "int"])
+    xp = p.obj(15, 260, "xmlplayer @file xmlplayer-example.musicxml", w=330, ins=1, outs=5, types=["list", "list", "int", "", "int"])
     y = 96
     for row in [["read xmlplayer-example.musicxml", "read"], ["play", "play 3", "bang", "stop", "info"]]:
         x = 15
@@ -59,11 +59,14 @@ def main():
             p.wire(m, xp)
             x += 14 + 7.2 * len(t) + 10
         y += 28
-    p.comment(15, y + 2, "read: no file opens a dialog. play [measure]: from the start or a measure as numbered. "
-              "bang: play. info: the score's description out of the text outlet.", 420, 50)
+    p.comment(15, y + 2, "read: no file opens a dialog. @file in the box reads its file as the patch opens (a missing "
+              "file is only noted in the Max window). play [measure]: from the start or a measure as "
+              "numbered. bang: play. info: the score's description.", 420, 50)
     y += 56
     x = 15
-    for t in ["part 0", "part 1", "mono 1", "verse 2", "speed 0.5", "speed 1", "loop 1"]:
+    for i, t in enumerate(["part 0", "part 1", "mono 1", "verse 2", "speed 0.5", "speed 1", "loop 1", "loop 0"]):
+        if i == 4:
+            x, y = 15, y + 28
         m = p.msg(x, y, t)
         p.wire(m, xp)
         x += 14 + 7.2 * len(t) + 8
@@ -94,8 +97,8 @@ def main():
               "word <whole word, hel-lo>: before the word's first lyric\n"
               "text <staff text>, and param <name> <value> for each name-number pair in it\n"
               "measure <n>, tempo <bpm>, playing 1|0, program <n>\n"
-              "info: title, parts <n>, part <n> <name> <channel>, measures <n>, length <s>", 390, 100)
-    rt = p.obj(x, 240, "route lyric word param text measure tempo playing", w=380, outs=8)
+              "on reading: title, parts <n>, part <n> <name> <channel>, measures <n>, length <s>, then done", 390, 100)
+    rt = p.obj(x, 240, "route lyric word param text measure tempo playing done", w=380, outs=9)
     p.wire(xp, rt, 3)
     for i, label in enumerate(["lyric", "word", "param", "text", "measure", "tempo"]):
         yy = 274 + i * 28
@@ -107,8 +110,11 @@ def main():
     tg = p.box("toggle", [x, 444, 22, 22], None, 1, 1, ["int"], parameter_enable=0)
     p.wire(rt, tg, 6)
     p.comment(x + 28, 446, "playing", 80)
+    bt = p.box("button", [x + 120, 444, 22, 22], None, 1, 1, ["bang"], parameter_enable=0)
+    p.wire(rt, bt, 7)
+    p.comment(x + 148, 446, "done: a file has been read", 200)
     pr = p.obj(x, 480, "print xmlplayer", outs=0)
-    p.wire(rt, pr, 7)
+    p.wire(rt, pr, 8)
     p.comment(x, 506, "Staff text in the file is a <direction> before the note: "
               "<direction><direction-type><words>jaw 1.2 cc 74 64</words></direction-type></direction>. "
               "Repeats are played straight through; grace notes are skipped. @mono 1 plays one note at a "

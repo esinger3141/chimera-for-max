@@ -321,7 +321,7 @@ def score():
     p.title(15, TOP, "Sing a MusicXML score: xmlplayer into chimera.xmlsing")
     p.comment(15, TOP + 24, "xmlplayer (its own package) plays the score: notes, lyrics, staff text. chimera.xmlsing "
               "turns what it sends into chimera~'s lyric, word and sing messages. Turn audio on (basic tab).", 410, 52)
-    xp = p.obj(15, TOP + 226, "xmlplayer @part 1 @mono 1", w=200, ins=1, outs=5, types=["list", "list", "int", "", "int"])
+    xp = p.obj(15, TOP + 226, "xmlplayer @file chimera-song.musicxml @part 1 @mono 1", w=330, ins=1, outs=5, types=["list", "list", "int", "", "int"])
     y = TOP + 84
     for i, (t, what) in enumerate([("read chimera-song.musicxml", ""), ("read", "choose a file"),
                                    ("play", ""), ("play 3", "from measure 3"), ("stop", "")]):

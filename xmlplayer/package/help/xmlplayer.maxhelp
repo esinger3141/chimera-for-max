@@ -28,7 +28,7 @@
      "patching_rect": [
       15.0,
       10.0,
-      200.0,
+      130.0,
       36.0
      ],
      "numinlets": 1,
@@ -91,7 +91,7 @@
       "",
       "int"
      ],
-     "text": "xmlplayer @part 0 @mono 0"
+     "text": "xmlplayer @file xmlplayer-example.musicxml"
     }
    },
    {
@@ -233,7 +233,7 @@
      "numinlets": 1,
      "numoutlets": 0,
      "outlettype": [],
-     "text": "read: no file opens a dialog. play [measure]: from the start or a measure as numbered. bang: play. info: the score's description out of the text outlet."
+     "text": "read: no file opens a dialog. @file in the box reads its file as the patch opens (a missing file is only noted in the Max window). play [measure]: from the start or a measure as numbered. bang: play. info: the score's description."
     }
    },
    {
@@ -313,8 +313,8 @@
      "id": "obj-17",
      "maxclass": "message",
      "patching_rect": [
-      283.0,
-      208.0,
+      15.0,
+      236.0,
       78.8,
       22.0
      ],
@@ -331,8 +331,8 @@
      "id": "obj-18",
      "maxclass": "message",
      "patching_rect": [
-      369.8,
-      208.0,
+      101.8,
+      236.0,
       64.4,
       22.0
      ],
@@ -349,8 +349,8 @@
      "id": "obj-19",
      "maxclass": "message",
      "patching_rect": [
-      442.20000000000005,
-      208.0,
+      174.2,
+      236.0,
       57.2,
       22.0
      ],
@@ -365,6 +365,24 @@
    {
     "box": {
      "id": "obj-20",
+     "maxclass": "message",
+     "patching_rect": [
+      239.39999999999998,
+      236.0,
+      57.2,
+      22.0
+     ],
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "text": "loop 0"
+    }
+   },
+   {
+    "box": {
+     "id": "obj-21",
      "maxclass": "comment",
      "patching_rect": [
       15.0,
@@ -380,7 +398,7 @@
    },
    {
     "box": {
-     "id": "obj-21",
+     "id": "obj-22",
      "maxclass": "comment",
      "patching_rect": [
       15.0,
@@ -398,7 +416,7 @@
    },
    {
     "box": {
-     "id": "obj-22",
+     "id": "obj-23",
      "maxclass": "newobj",
      "patching_rect": [
       15.0,
@@ -414,7 +432,7 @@
    },
    {
     "box": {
-     "id": "obj-23",
+     "id": "obj-24",
      "maxclass": "comment",
      "patching_rect": [
       80.0,
@@ -430,7 +448,7 @@
    },
    {
     "box": {
-     "id": "obj-24",
+     "id": "obj-25",
      "maxclass": "comment",
      "patching_rect": [
       15.0,
@@ -448,7 +466,7 @@
    },
    {
     "box": {
-     "id": "obj-25",
+     "id": "obj-26",
      "maxclass": "newobj",
      "patching_rect": [
       15.0,
@@ -464,7 +482,7 @@
    },
    {
     "box": {
-     "id": "obj-26",
+     "id": "obj-27",
      "maxclass": "comment",
      "patching_rect": [
       70.0,
@@ -480,7 +498,7 @@
    },
    {
     "box": {
-     "id": "obj-27",
+     "id": "obj-28",
      "maxclass": "comment",
      "patching_rect": [
       15.0,
@@ -498,7 +516,7 @@
    },
    {
     "box": {
-     "id": "obj-28",
+     "id": "obj-29",
      "maxclass": "newobj",
      "patching_rect": [
       15.0,
@@ -523,7 +541,7 @@
    },
    {
     "box": {
-     "id": "obj-29",
+     "id": "obj-30",
      "maxclass": "newobj",
      "patching_rect": [
       15.0,
@@ -541,7 +559,7 @@
    },
    {
     "box": {
-     "id": "obj-30",
+     "id": "obj-31",
      "maxclass": "comment",
      "patching_rect": [
       180.0,
@@ -557,7 +575,7 @@
    },
    {
     "box": {
-     "id": "obj-31",
+     "id": "obj-32",
      "maxclass": "comment",
      "patching_rect": [
       460.0,
@@ -575,7 +593,7 @@
    },
    {
     "box": {
-     "id": "obj-32",
+     "id": "obj-33",
      "maxclass": "comment",
      "patching_rect": [
       460.0,
@@ -586,12 +604,12 @@
      "numinlets": 1,
      "numoutlets": 0,
      "outlettype": [],
-     "text": "lyric <text> <single|begin|middle|end> <ms>: just before its note\nword <whole word, hel-lo>: before the word's first lyric\ntext <staff text>, and param <name> <value> for each name-number pair in it\nmeasure <n>, tempo <bpm>, playing 1|0, program <n>\ninfo: title, parts <n>, part <n> <name> <channel>, measures <n>, length <s>"
+     "text": "lyric <text> <single|begin|middle|end> <ms>: just before its note\nword <whole word, hel-lo>: before the word's first lyric\ntext <staff text>, and param <name> <value> for each name-number pair in it\nmeasure <n>, tempo <bpm>, playing 1|0, program <n>\non reading: title, parts <n>, part <n> <name> <channel>, measures <n>, length <s>, then done"
     }
    },
    {
     "box": {
-     "id": "obj-33",
+     "id": "obj-34",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -600,8 +618,9 @@
       22.0
      ],
      "numinlets": 1,
-     "numoutlets": 8,
+     "numoutlets": 9,
      "outlettype": [
+      "",
       "",
       "",
       "",
@@ -611,12 +630,12 @@
       "",
       ""
      ],
-     "text": "route lyric word param text measure tempo playing"
+     "text": "route lyric word param text measure tempo playing done"
     }
    },
    {
     "box": {
-     "id": "obj-34",
+     "id": "obj-35",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -634,7 +653,7 @@
    },
    {
     "box": {
-     "id": "obj-35",
+     "id": "obj-36",
      "maxclass": "message",
      "patching_rect": [
       550.0,
@@ -652,7 +671,7 @@
    },
    {
     "box": {
-     "id": "obj-36",
+     "id": "obj-37",
      "maxclass": "comment",
      "patching_rect": [
       760.0,
@@ -668,7 +687,7 @@
    },
    {
     "box": {
-     "id": "obj-37",
+     "id": "obj-38",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -686,7 +705,7 @@
    },
    {
     "box": {
-     "id": "obj-38",
+     "id": "obj-39",
      "maxclass": "message",
      "patching_rect": [
       550.0,
@@ -704,7 +723,7 @@
    },
    {
     "box": {
-     "id": "obj-39",
+     "id": "obj-40",
      "maxclass": "comment",
      "patching_rect": [
       760.0,
@@ -720,7 +739,7 @@
    },
    {
     "box": {
-     "id": "obj-40",
+     "id": "obj-41",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -738,7 +757,7 @@
    },
    {
     "box": {
-     "id": "obj-41",
+     "id": "obj-42",
      "maxclass": "message",
      "patching_rect": [
       550.0,
@@ -756,7 +775,7 @@
    },
    {
     "box": {
-     "id": "obj-42",
+     "id": "obj-43",
      "maxclass": "comment",
      "patching_rect": [
       760.0,
@@ -772,7 +791,7 @@
    },
    {
     "box": {
-     "id": "obj-43",
+     "id": "obj-44",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -790,7 +809,7 @@
    },
    {
     "box": {
-     "id": "obj-44",
+     "id": "obj-45",
      "maxclass": "message",
      "patching_rect": [
       550.0,
@@ -808,7 +827,7 @@
    },
    {
     "box": {
-     "id": "obj-45",
+     "id": "obj-46",
      "maxclass": "comment",
      "patching_rect": [
       760.0,
@@ -824,7 +843,7 @@
    },
    {
     "box": {
-     "id": "obj-46",
+     "id": "obj-47",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -842,7 +861,7 @@
    },
    {
     "box": {
-     "id": "obj-47",
+     "id": "obj-48",
      "maxclass": "message",
      "patching_rect": [
       550.0,
@@ -860,7 +879,7 @@
    },
    {
     "box": {
-     "id": "obj-48",
+     "id": "obj-49",
      "maxclass": "comment",
      "patching_rect": [
       760.0,
@@ -876,7 +895,7 @@
    },
    {
     "box": {
-     "id": "obj-49",
+     "id": "obj-50",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -894,7 +913,7 @@
    },
    {
     "box": {
-     "id": "obj-50",
+     "id": "obj-51",
      "maxclass": "message",
      "patching_rect": [
       550.0,
@@ -912,7 +931,7 @@
    },
    {
     "box": {
-     "id": "obj-51",
+     "id": "obj-52",
      "maxclass": "comment",
      "patching_rect": [
       760.0,
@@ -928,7 +947,7 @@
    },
    {
     "box": {
-     "id": "obj-52",
+     "id": "obj-53",
      "maxclass": "toggle",
      "patching_rect": [
       460.0,
@@ -946,7 +965,7 @@
    },
    {
     "box": {
-     "id": "obj-53",
+     "id": "obj-54",
      "maxclass": "comment",
      "patching_rect": [
       488.0,
@@ -962,7 +981,41 @@
    },
    {
     "box": {
-     "id": "obj-54",
+     "id": "obj-55",
+     "maxclass": "button",
+     "patching_rect": [
+      580.0,
+      444.0,
+      22.0,
+      22.0
+     ],
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      "bang"
+     ],
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "obj-56",
+     "maxclass": "comment",
+     "patching_rect": [
+      608.0,
+      446.0,
+      200.0,
+      20.0
+     ],
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "text": "done: a file has been read"
+    }
+   },
+   {
+    "box": {
+     "id": "obj-57",
      "maxclass": "newobj",
      "patching_rect": [
       460.0,
@@ -978,7 +1031,7 @@
    },
    {
     "box": {
-     "id": "obj-55",
+     "id": "obj-58",
      "maxclass": "comment",
      "patching_rect": [
       460.0,
@@ -1165,11 +1218,23 @@
    {
     "patchline": {
      "source": [
+      "obj-20",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
       "obj-4",
       0
      ],
      "destination": [
-      "obj-22",
+      "obj-23",
       0
      ]
     }
@@ -1181,7 +1246,7 @@
       4
      ],
      "destination": [
-      "obj-22",
+      "obj-23",
       2
      ]
     }
@@ -1193,7 +1258,7 @@
       1
      ],
      "destination": [
-      "obj-25",
+      "obj-26",
       0
      ]
     }
@@ -1205,7 +1270,7 @@
       4
      ],
      "destination": [
-      "obj-25",
+      "obj-26",
       2
      ]
     }
@@ -1215,18 +1280,6 @@
      "source": [
       "obj-4",
       2
-     ],
-     "destination": [
-      "obj-28",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-28",
-      0
      ],
      "destination": [
       "obj-29",
@@ -1237,11 +1290,11 @@
    {
     "patchline": {
      "source": [
-      "obj-4",
-      3
+      "obj-29",
+      0
      ],
      "destination": [
-      "obj-33",
+      "obj-30",
       0
      ]
     }
@@ -1249,8 +1302,8 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
-      0
+      "obj-4",
+      3
      ],
      "destination": [
       "obj-34",
@@ -1273,11 +1326,11 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
-      1
+      "obj-35",
+      0
      ],
      "destination": [
-      "obj-37",
+      "obj-36",
       0
      ]
     }
@@ -1285,8 +1338,8 @@
    {
     "patchline": {
      "source": [
-      "obj-37",
-      0
+      "obj-34",
+      1
      ],
      "destination": [
       "obj-38",
@@ -1297,11 +1350,11 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
-      2
+      "obj-38",
+      0
      ],
      "destination": [
-      "obj-40",
+      "obj-39",
       0
      ]
     }
@@ -1309,8 +1362,8 @@
    {
     "patchline": {
      "source": [
-      "obj-40",
-      0
+      "obj-34",
+      2
      ],
      "destination": [
       "obj-41",
@@ -1321,11 +1374,11 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
-      3
+      "obj-41",
+      0
      ],
      "destination": [
-      "obj-43",
+      "obj-42",
       0
      ]
     }
@@ -1333,8 +1386,8 @@
    {
     "patchline": {
      "source": [
-      "obj-43",
-      0
+      "obj-34",
+      3
      ],
      "destination": [
       "obj-44",
@@ -1345,11 +1398,11 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
-      4
+      "obj-44",
+      0
      ],
      "destination": [
-      "obj-46",
+      "obj-45",
       0
      ]
     }
@@ -1357,8 +1410,8 @@
    {
     "patchline": {
      "source": [
-      "obj-46",
-      0
+      "obj-34",
+      4
      ],
      "destination": [
       "obj-47",
@@ -1369,11 +1422,11 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
-      5
+      "obj-47",
+      0
      ],
      "destination": [
-      "obj-49",
+      "obj-48",
       0
      ]
     }
@@ -1381,8 +1434,8 @@
    {
     "patchline": {
      "source": [
-      "obj-49",
-      0
+      "obj-34",
+      5
      ],
      "destination": [
       "obj-50",
@@ -1393,11 +1446,11 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
-      6
+      "obj-50",
+      0
      ],
      "destination": [
-      "obj-52",
+      "obj-51",
       0
      ]
     }
@@ -1405,11 +1458,35 @@
    {
     "patchline": {
      "source": [
-      "obj-33",
+      "obj-34",
+      6
+     ],
+     "destination": [
+      "obj-53",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-34",
       7
      ],
      "destination": [
-      "obj-54",
+      "obj-55",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-34",
+      8
+     ],
+     "destination": [
+      "obj-57",
       0
      ]
     }

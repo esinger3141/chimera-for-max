@@ -21,7 +21,9 @@ first time, if Max says the object is damaged, run `xattr -dr com.apple.quaranti
 | `stop` | stop; every sounding note gets its note-off |
 | `info` | send the score's description out of the text outlet |
 
-Attributes: `@part` (0 every part, or one), `@verse` (which line of lyrics), `@mono` (1: one
+Attributes: `@file` (the score: `xmlplayer @file song.musicxml` reads it as the patch opens, and
+setting it later reads the new file; a file that isn't there is noted in the Max window and nothing
+is loaded; blank, it does nothing), `@part` (0 every part, or one), `@verse` (which line of lyrics), `@mono` (1: one
 note at a time, each part's first voice and the first note of each chord, as a singer needs),
 `@speed` (1 the written tempo), `@loop`.
 
@@ -40,7 +42,8 @@ parameters, tempo.
    - `text <staff text>`, and `param <name> <value>` for each name-number pair in it
      (`jaw 1.2 breathiness 0.4` gives `param jaw 1.2`, `param breathiness 0.4`)
    - `measure <n>`, `tempo <bpm>`, `playing 1|0`, `program <n>`
-   - after `read` or `info`: `title`, `parts <n>`, `part <n> <name> <channel>`, `measures <n>`, `length <s>`
+   - after a file is read: `title`, `parts <n>`, `part <n> <name> <channel>`, `measures <n>`,
+     `length <s>`, then `done` (`info` sends the same, without `done`)
 5. **channel**: the MIDI channel (1-16) of the event that comes next out of the other outlets.
    Each event's channel goes out first (Max's right-to-left order).
 

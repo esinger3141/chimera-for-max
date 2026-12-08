@@ -3308,7 +3308,7 @@
          "patching_rect": [
           15.0,
           358.0,
-          200.0,
+          330.0,
           22.0
          ],
          "numinlets": 1,
@@ -3320,7 +3320,7 @@
           "",
           "int"
          ],
-         "text": "xmlplayer @part 1 @mono 1"
+         "text": "xmlplayer @file chimera-song.musicxml @part 1 @mono 1"
         }
        },
        {

@@ -59,7 +59,7 @@ impl Player {
         Player { path: String::new(), xml: None, opts: Options::default(), score: None, playing: false, looping: false, next: 0, t0: 0.0, speed: 1.0, sounding: Vec::new(), out: VecDeque::new(), current: None, current_args: Vec::new(), text: CString::default() }
     }
 
-    /// Read a file and plan it; a summary to post.
+    /// Read a file and plan it; a summary to post. Its description, then `done`, go out.
     pub fn read(&mut self, path: &str) -> Result<String, String> {
         let xml = score::read_file(path)?;
         let s = score::plan(&xml, self.opts)?;
@@ -68,6 +68,7 @@ impl Player {
         self.xml = Some(xml);
         self.score = Some(s);
         self.info();
+        self.out.push_back(text(vec![sym("done")]));
         Ok(self.summary())
     }
 
@@ -79,6 +80,7 @@ impl Player {
         self.xml = Some(xml.to_string());
         self.score = Some(s);
         self.info();
+        self.out.push_back(text(vec![sym("done")]));
         Ok(self.summary())
     }
 
@@ -457,6 +459,19 @@ mod tests {
 
     fn is_text(e: &Event, first: &str) -> bool {
         matches!(&e.kind, Kind::Text(a) if a.first() == Some(&sym(first)))
+    }
+
+    #[test]
+    fn reading_sends_the_description_then_done() {
+        let mut p = Player::new();
+        p.read_xml(&song()).unwrap();
+        let out: Vec<Event> = std::iter::from_fn(|| p.pop()).collect();
+        assert!(is_text(&out[0], "title") && out.iter().any(|e| is_text(e, "part")));
+        assert_eq!(out.last().map(|e| e.kind.clone()), Some(Kind::Text(vec![sym("done")])));
+        // a file that isn't there: an error, nothing sent, the score before kept
+        assert!(p.read("/no/such/score.musicxml").is_err());
+        assert!(p.pop().is_none());
+        assert!(p.play(0.0, "").is_ok());
     }
 
     #[test]
