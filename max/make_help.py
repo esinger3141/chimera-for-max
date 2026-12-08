@@ -13,8 +13,8 @@ REPO = "https://github.com/esinger3141/chimera-for-max"
 ORIGINAL = "https://github.com/jamesondh/chimera-vocal-synth"
 DESCRIPTION = (
     "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that "
-    "speaks, sings and holds vowels in real time. Sound from the left outlet, the 2D head as a "
-    "Jitter matrix from the middle one, every parameter that changes from the right."
+    "speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter "
+    "changes, and vector strokes for a laser."
 )
 VERSION = "v" + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION")).read().strip()
 CREDIT = "Ported by Eric Singer from CHIMERA by Jameson Hodge"
@@ -122,7 +122,7 @@ def sender(p, x, y):
 
 def rows(p, x, y, params, out, step=26):
     """A labelled number box per parameter, each into [prepend name] and on to `out`; the boxes
-    follow the right outlet (vowels, drags, notes), through [route] (its cords hidden)."""
+    follow the parameter outlet (vowels, drags, notes), through [route] (its cords hidden)."""
     names = [n for n, *_ in params]
     r = p.obj(x + 330, y - 30, "r ---params", outs=1)
     rt = p.obj(x + 420, y - 30, "route " + " ".join(names), w=120, outs=len(names) + 1, hidden=1)
@@ -183,7 +183,7 @@ def basic():
     r = p.obj(ex, TOP + 28, "r ---chimera")
     hp = p.msg(ex + 100, TOP + 28, "help")
     p.comment(ex + 145, TOP + 30, "post every message", 200)
-    c = p.obj(ex, TOP + 70, "chimera~", w=160, ins=1, outs=3, types=["signal", "jit_matrix", ""])
+    c = p.obj(ex, TOP + 70, "chimera~", w=160, ins=1, outs=4, types=["signal", "jit_matrix", "", ""])
     p.wire(r, c)
     p.wire(hp, c)
     g = p.obj(ex, TOP + 110, "*~ 0.5", outs=1, types=["signal"], ins=2)
@@ -196,12 +196,15 @@ def basic():
     p.wire(c, v, 1)
     pr = p.obj(ex + 155, TOP + 110, "s ---params", ins=1, outs=0, types=[])
     p.wire(c, pr, 2)
+    lz = p.obj(ex + 245, TOP + 110, "s ---laser", ins=1, outs=0, types=[])
+    p.wire(c, lz, 3)
     lb = p.obj(ex + 180, TOP + 28, "loadbang", outs=1, types=["bang"])
     dm = p.msg(ex + 250, TOP + 28, "dump")
     p.wire(lb, dm)
     p.wire(dm, c)
-    p.comment(ex, TOP + 205, "Left outlet: the voice. Middle: the head, as a jit_matrix, each time chimera~ gets a bang "
-              "(video tab). Right: every parameter that changes, as <name> <value> (outlet tab).", 350, 66)
+    p.comment(ex, TOP + 205, "Left outlet: the voice. Second: the head, as a jit_matrix, each time chimera~ gets a bang "
+              "(video tab). Third: every parameter that changes, as <name> <value> (outlet tab). Fourth: the "
+              "strokes for a laser (laser tab).", 350, 80)
     p.comment(ex, TOP + 280, "The other tabs send to this chimera~ with [s ---chimera]; in your own patch, "
               "connect message boxes straight into its inlet.", 350, 50)
     return p
@@ -258,7 +261,7 @@ def speech():
         y += 28
     p.comment(x, y + 2, "English, Turkish or Finnish. Accented letters are written at the lips as plain ones.", 340, 36)
 
-    p.title(x, TOP + 230, "What it is saying (right outlet)", 340)
+    p.title(x, TOP + 230, "What it is saying (third outlet)", 340)
     r = p.obj(x, TOP + 258, "r ---params")
     ro = p.obj(x, TOP + 288, "route speaking word", outs=3)
     p.wire(r, ro)
@@ -362,7 +365,7 @@ def mouth():
     p.wire(one, ar, hidden=True)
     p.comment(x, TOP + 298, "@autoreset 1 (default): a vowel puts the whole mouth to rest first, then sets its shape. "
               "0: a vowel moves only what it sets, so a dragged soft palate stays open.", 320, 64)
-    p.comment(x, TOP + 370, "The number boxes follow the right outlet, so vowels and drags move them too.", 320, 36)
+    p.comment(x, TOP + 370, "The number boxes follow the third outlet, so vowels and drags move them too.", 320, 36)
     return p
 
 
@@ -425,6 +428,80 @@ def video():
     return p
 
 
+LASER_LAYERS = [
+    ("laserhead", 1, "skull, face, neck, walls, teeth"),
+    ("lasermouth", 1, "tongue, jaw, lips, soft palate"),
+    ("lasertext", 1, "words at the lips"),
+    ("laserairway", 0, "airway cross-sections"),
+    ("laserfibres", 0, "tongue fibres"),
+    ("laserhandles", 0, "drag handles"),
+    ("laserreadouts", 0, "formants, numbers"),
+    ("lasertrails", 0, "afterglow"),
+    ("laserparticles", 0, "airflow streaks"),
+    ("laserturbulence", 0, "sparks (points)"),
+]
+
+
+def laser():
+    p = Patch()
+    p.banner()
+    s = sender(p, 15, TOP + 470)
+    p.title(15, TOP, "Vector strokes for a laser projector")
+    p.comment(15, TOP + 24, "Each bang (video tab) also gives the frame's strokes: points in -1..1, y up, "
+              "with colour, brightness and width, layer by layer. Turn the video on to see them flow.", 410, 50)
+    lb = p.obj(330, TOP + 80, "loadbang", outs=1, types=["bang"])
+    on = p.msg(330, TOP + 108, "set 1")
+    off = p.msg(380, TOP + 108, "set 0")
+    p.wire(lb, on)
+    p.wire(lb, off)
+    t1 = p.toggle(15, TOP + 82)
+    p1 = p.obj(45, TOP + 82, "prepend laserout", w=130)
+    p.wire(t1, p1)
+    p.wire(p1, s)
+    p.wire(off, t1)
+    p.comment(180, TOP + 84, "a dictionary out of the fourth outlet", 150, 36)
+    t2 = p.toggle(15, TOP + 122)
+    p2 = p.obj(45, TOP + 122, "prepend lasersend", w=130)
+    p.wire(t2, p2)
+    p.wire(p2, s)
+    p.wire(off, t2)
+    p.comment(180, TOP + 124, "JSON to the host and port below", 150, 36)
+    y = TOP + 165
+    for t in ["laserhost 127.0.0.1", "laserport 9000", "laserproto udp", "laserproto tcp"]:
+        p.wire(p.msg(15, y, t, w=150), s)
+        y += 26
+    p.comment(175, TOP + 167, "UDP: one datagram a frame (65507 bytes at most: about 30 KB with the "
+              "default layers, 120 KB with all of them). TCP: each frame on its own line. Sending runs on its "
+              "own thread and drops a frame rather than wait.", 250, 120)
+
+    x = 470
+    p.title(x, TOP, "Layers for the laser", 340)
+    for i, (name, dflt, what) in enumerate(LASER_LAYERS):
+        yy = TOP + 30 + i * 26
+        tg = p.toggle(x, yy)
+        pre = p.obj(x + 30, yy, "prepend " + name, w=140)
+        p.comment(x + 175, yy + 2, what, 170)
+        p.wire(tg, pre)
+        p.wire(pre, s)
+        p.wire(on if dflt else off, tg)
+    p.comment(x, TOP + 296, "A layer can go to the laser while hidden on screen, and the other way round.", 340, 36)
+
+    p.title(15, TOP + 300, "The frame, as Max sees it")
+    r = p.obj(15, TOP + 326, "r ---laser")
+    un = p.obj(15, TOP + 356, "dict.unpack frame: time:", w=170, outs=3)
+    p.wire(r, un)
+    f1 = p.box("number", [15, TOP + 386, 60, 22], None, 1, 2, ["", "bang"], parameter_enable=0)
+    f2 = p.flonum(90, TOP + 386)
+    p.wire(un, f1, 0)
+    p.wire(un, f2, 1)
+    p.comment(160, TOP + 388, "frame, time (s)", 120)
+    dv = p.box("dict.view", [x, TOP + 340, 340, 200], None, 1, 0, [])
+    p.wire(r, dv)
+    p.comment(15, TOP + 418, "Each stroke: layer, color [r g b], alpha, width, points [[x y] ...]. "
+              "dict.serialize turns the dictionary back into JSON text.", 400, 36)
+    return p
+
+
 def beats():
     p = Patch()
     p.banner()
@@ -457,7 +534,7 @@ def beats():
 def outlet():
     p = Patch()
     p.banner()
-    p.title(15, TOP, "Every parameter that changes, from the right outlet")
+    p.title(15, TOP, "Every parameter that changes, from the third outlet")
     r = p.obj(15, TOP + 28, "r ---params")
     pr = p.obj(15, TOP + 60, "print chimera-params")
     ps = p.obj(160, TOP + 60, "prepend set")
@@ -498,7 +575,7 @@ def outlet():
 def main():
     root = Patch()
     tabs = [("basic", basic()), ("speech", speech()), ("voice", voice()), ("mouth", mouth()),
-            ("video", video()), ("beats", beats()), ("outlet", outlet())]
+            ("video", video()), ("laser", laser()), ("beats", beats()), ("outlet", outlet())]
     for i, (name, tab) in enumerate(tabs):
         b = {
             "id": f"tab-{name}",

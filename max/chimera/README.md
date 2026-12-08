@@ -7,9 +7,11 @@ Ported by Eric Singer from CHIMERA by Jameson Hodge [https://github.com/jamesond
 tongue, lips and nose) that speaks, sings and holds vowels in real time.
 
 - **Left outlet:** the voice (audio).
-- **Middle outlet:** a 2D head as a Jitter matrix, for `jit.window`. You can drag the tongue, jaw,
+- **Second outlet:** a 2D head as a Jitter matrix, for `jit.window`. You can drag the tongue, jaw,
   lips, soft palate and larynx in the window, and spoken words appear at the lips.
-- **Right outlet:** every parameter that changes, as `<name> <value>`.
+- **Third outlet:** every parameter that changes, as `<name> <value>`.
+- **Fourth outlet:** the head's lines as vector strokes for a laser projector (see
+  [Laser output](#laser-output)); they can also go straight to a host and port as JSON.
 
 This folder is a Max package: the object, its help patch, and this README.
 
@@ -66,11 +68,62 @@ The help patch has a tab for each topic:
 | voice | the source: pitch, pressure, breathiness, vibrato and more |
 | mouth | all 17 articulators, the vowels, `reset`, `@autoreset` |
 | video | drawing the head, dragging handles, what it draws |
+| laser | vector strokes for a laser projector: the outlet, the socket, the layers |
 | beats | beatbox sounds |
 | outlet | the parameter outlet, `dump`, and control over OSC (`udpreceive`) |
 
 Send `help` to `chimera~` to print every message in the Max window, and `version` to print its
 release. To change the release, edit `max/VERSION` and rebuild.
+
+## Laser output
+
+Each `bang` that draws the head can also give its lines as vector strokes, for laser software
+that optimises and draws them. Nothing is recorded unless one of these is on:
+
+- `@laserout 1`: each frame comes out of the fourth outlet as a Max dictionary (`dict.view`
+  shows it; `dict.serialize` turns it into JSON text).
+- `@lasersend 1`: each frame goes as JSON to `@laserhost` (default `127.0.0.1`) and `@laserport`
+  (default `9000`), over `@laserproto udp` (one datagram a frame, 65,507 bytes at most) or
+  `tcp` (each frame followed by a newline; it reconnects once a second while the receiver is
+  away). Sending runs on its own thread, and a frame the network can't take yet is dropped, so
+  Max never waits.
+
+Which lines are recorded is set by layer, each `1` or `0`, independently of what the screen shows:
+
+| Attribute | Default | Lines | Size with "ah" |
+|---|---|---|---|
+| `@laserhead` | 1 | skull, face, neck, nose, palate, larynx, skin, airway walls, teeth, vocal folds | 44 strokes, ~22 KB |
+| `@lasermouth` | 1 | tongue, jaw, both lips, soft palate | 6 strokes, ~6 KB |
+| `@lasertext` | 1 | the words at the lips, as Hershey strokes | ~12 strokes a word |
+| `@laserairway` | 0 | the airway's cross-sections | 49 strokes, ~6 KB |
+| `@laserfibres` | 0 | the tongue's fibres, clipped to the tongue | 17 strokes, ~6 KB |
+| `@laserhandles` | 0 | the drag handles | 30 strokes, ~8 KB |
+| `@laserreadouts` | 0 | formants, numbers and slots (text) | 187 strokes, ~36 KB |
+| `@lasertrails` | 0 | the afterglow of the tongue, jaw and lips | 12 strokes, ~9 KB |
+| `@laserparticles` | 0 | airflow streaks (two-point lines) | ~170 strokes, ~21 KB |
+| `@laserturbulence` | 0 | sparks at the noise source (one-point strokes) | 30 strokes, ~3 KB |
+
+All layers together make about 120 KB a frame, too big for UDP: use TCP for that.
+
+Each frame is one JSON object:
+
+```json
+{"format":"chimera-laser","version":1,"frame":812,"time":27.0667,"aspect":1.3333,
+ "strokes":[
+  {"layer":"mouth","color":[0.357,0.890,0.506],"alpha":1.000,"width":0.0050,
+   "points":[[0.0710,-0.1023],[0.0806,-0.0961], ...]},
+  ...]}
+```
+
+- `points` are `[x, y]` in -1..1 with y up; the matrix's longer side spans -1..1, so at 640 × 480
+  x runs -1..1 and y -0.75..0.75 (`aspect` is width / height). A closed outline ends on its first
+  point. A stroke with one point is a dot.
+- `color` is red, green, blue in 0..1; `alpha` (0..1) is the line's brightness on screen: fading
+  words and trails are dimmer. `width` is the screen line's width, in the same units as the points.
+- `frame` counts frames drawn, and `time` is the head's clock in seconds.
+- Strokes come in drawing order and aren't joined or reordered: the laser software does that.
+- Left out: the glow, the black outline behind text, and the white core of the brightest lines.
+  They're screen effects only.
 
 ## Build it yourself
 
