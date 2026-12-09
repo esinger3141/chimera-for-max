@@ -10,8 +10,6 @@ tongue, lips and nose) that speaks, sings and holds vowels in real time.
 - **Second outlet:** a 2D head as a Jitter matrix, for `jit.window`. You can drag the tongue, jaw,
   lips, soft palate and larynx in the window, and spoken words appear at the lips.
 - **Third outlet:** every parameter that changes, as `<name> <value>`.
-- **Fourth outlet:** the head's lines as vector strokes for a laser projector (see
-  [Laser output](#laser-output)); they can also go straight to a host and port as JSON.
 
 This folder is a Max package: the object, its help patch, and this README.
 
@@ -68,7 +66,7 @@ The help patch has a tab for each topic:
 | voice | the source: pitch, pressure, breathiness, vibrato and more |
 | mouth | all 17 articulators, the vowels, `reset`, `@autoreset` |
 | video | drawing the head, dragging handles, what it draws |
-| laser | vector strokes for a laser projector: the outlet, the socket, the layers |
+| laser | sending the head to laser projectors, through laser-chimera's bridge |
 | beats | beatbox sounds |
 | outlet | the parameter outlet, `dump`, and control over OSC (`udpreceive`) |
 
@@ -77,53 +75,30 @@ release. To change the release, edit `max/VERSION` and rebuild.
 
 ## Laser output
 
-Each `bang` that draws the head can also give its lines as vector strokes, for laser software
-that optimises and draws them. Nothing is recorded unless one of these is on:
+`chimera~` can send the head to laser projectors through the bridge of the laser-chimera project
+(`chimera-laser`), on this computer or another one on the network:
 
-- `@laserout 1`: each frame comes out of the fourth outlet as a Max dictionary (`dict.view`
-  shows it; `dict.serialize` turns it into JSON text).
-- `@lasersend 1`: each frame goes as JSON to `@laserhost` (default `127.0.0.1`) and `@laserport`
-  (default `9000`), over `@laserproto udp` (one datagram a frame, 65,507 bytes at most) or
-  `tcp` (each frame followed by a newline; it reconnects once a second while the receiver is
-  away). Sending runs on its own thread, and a frame the network can't take yet is dropped, so
-  Max never waits.
+- `@lasersend 1`: each `bang` that draws the head also sends it to the bridge.
+- `@laserhost` (default `127.0.0.1`) and `@laserport` (default `8650`): where the bridge is. For
+  a bridge on another computer, start it with `--lan` and give its address here.
 
-Which lines are recorded is set by layer, each `1` or `0`, independently of what the screen shows:
+Only drawing data goes out: the head's lines (skin, skull, eye, brain, spine, airway, teeth, vocal
+folds, and the tongue, jaw, lips and velum with the tongue's fibres), each with its colour and the
+part of the head it is, under the same names the browser uses. Words, readouts, handles, airflow,
+turbulence, sound pressure and afterglow are not sent. The bridge does the rest: where the head
+sits, brightness and point limits, and which projector draws which parts.
 
-| Attribute | Default | Lines | Size with "ah" |
-|---|---|---|---|
-| `@laserhead` | 1 | skull, face, neck, nose, palate, larynx, skin, airway walls, teeth, vocal folds | 44 strokes, ~22 KB |
-| `@lasermouth` | 1 | tongue, jaw, both lips, soft palate | 6 strokes, ~6 KB |
-| `@lasertext` | 1 | the words at the lips, as Hershey strokes | ~12 strokes a word |
-| `@laserairway` | 0 | the airway's cross-sections | 49 strokes, ~6 KB |
-| `@laserfibres` | 0 | the tongue's fibres, clipped to the tongue | 17 strokes, ~6 KB |
-| `@laserhandles` | 0 | the drag handles | 30 strokes, ~8 KB |
-| `@laserreadouts` | 0 | formants, numbers and slots (text) | 187 strokes, ~36 KB |
-| `@lasertrails` | 0 | the afterglow of the tongue, jaw and lips | 12 strokes, ~9 KB |
-| `@laserparticles` | 0 | airflow streaks (two-point lines) | ~170 strokes, ~21 KB |
-| `@laserturbulence` | 0 | sparks at the noise source (one-point strokes) | 30 strokes, ~3 KB |
+- Keep the video running: the bridge blanks the lasers after a second with no frame.
+- One sender draws at a time. While a browser's laser output is on, `chimera~`'s frames are
+  ignored, and the Max window says so.
+- The Max window also says when `chimera~` connects, and when the bridge can't be reached. It
+  tries again once a second. Sending runs on its own thread and drops a frame rather than wait,
+  so Max never waits on the network.
 
-All layers together make about 120 KB a frame, too big for UDP: use TCP for that.
-
-Each frame is one JSON object:
-
-```json
-{"format":"chimera-laser","version":1,"frame":812,"time":27.0667,"aspect":1.3333,
- "strokes":[
-  {"layer":"mouth","color":[0.357,0.890,0.506],"alpha":1.000,"width":0.0050,
-   "points":[[0.0710,-0.1023],[0.0806,-0.0961], ...]},
-  ...]}
-```
-
-- `points` are `[x, y]` in -1..1 with y up; the matrix's longer side spans -1..1, so at 640 × 480
-  x runs -1..1 and y -0.75..0.75 (`aspect` is width / height). A closed outline ends on its first
-  point. A stroke with one point is a dot.
-- `color` is red, green, blue in 0..1; `alpha` (0..1) is the line's brightness on screen: fading
-  words and trails are dimmer. `width` is the screen line's width, in the same units as the points.
-- `frame` counts frames drawn, and `time` is the head's clock in seconds.
-- Strokes come in drawing order and aren't joined or reordered: the laser software does that.
-- Left out: the glow, the black outline behind text, and the white core of the brightest lines.
-  They're screen effects only.
+The frames are the bridge's binary content frames over a WebSocket (laser-chimera's
+`docs/laser.md` → Wire protocol), one per `bang`, about 13 KB each. Points are fitted to the
+head's fixed box (the browser's `HEAD`), not to the matrix, so the jit.matrix's size doesn't
+change what the lasers draw.
 
 ## Build it yourself
 

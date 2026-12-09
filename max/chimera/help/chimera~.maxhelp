@@ -142,7 +142,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -881,11 +881,10 @@
           22.0
          ],
          "numinlets": 1,
-         "numoutlets": 4,
+         "numoutlets": 3,
          "outlettype": [
           "signal",
           "jit_matrix",
-          "",
           ""
          ],
          "text": "chimera~"
@@ -977,22 +976,6 @@
          "id": "obj-47",
          "maxclass": "newobj",
          "patching_rect": [
-          715.0,
-          242.0,
-          81.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "s ---laser"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-48",
-         "maxclass": "newobj",
-         "patching_rect": [
           650.0,
           160.0,
           66.6,
@@ -1008,7 +991,7 @@
        },
        {
         "box": {
-         "id": "obj-49",
+         "id": "obj-48",
          "maxclass": "message",
          "patching_rect": [
           720.0,
@@ -1026,7 +1009,7 @@
        },
        {
         "box": {
-         "id": "obj-50",
+         "id": "obj-49",
          "maxclass": "comment",
          "patching_rect": [
           470.0,
@@ -1037,12 +1020,12 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Left outlet: the voice. Second: the head, as a jit_matrix, each time chimera~ gets a bang (video tab). Third: every parameter that changes, as <name> <value> (outlet tab). Fourth: the strokes for a laser (laser tab)."
+         "text": "Left outlet: the voice. Second: the head, as a jit_matrix, each time chimera~ gets a bang (video tab). Third: every parameter that changes, as <name> <value> (outlet tab). The laser tab sends the head to laser projectors."
         }
        },
        {
         "box": {
-         "id": "obj-51",
+         "id": "obj-50",
          "maxclass": "comment",
          "patching_rect": [
           470.0,
@@ -1425,11 +1408,11 @@
        {
         "patchline": {
          "source": [
-          "obj-41",
-          3
+          "obj-47",
+          0
          ],
          "destination": [
-          "obj-47",
+          "obj-48",
           0
          ],
          "hidden": 1
@@ -1439,19 +1422,6 @@
         "patchline": {
          "source": [
           "obj-48",
-          0
-         ],
-         "destination": [
-          "obj-49",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-49",
           0
          ],
          "destination": [
@@ -1586,7 +1556,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -3018,7 +2988,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -5456,7 +5426,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -8912,7 +8882,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -10545,7 +10515,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -10782,7 +10752,7 @@
          "maxclass": "newobj",
          "patching_rect": [
           15.0,
-          602.0,
+          462.0,
           95.4,
           22.0
          ],
@@ -10807,7 +10777,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Vector strokes for a laser projector",
+         "text": "The head on laser projectors",
          "fontface": 1,
          "fontsize": 14.0
         }
@@ -10819,13 +10789,13 @@
          "patching_rect": [
           15.0,
           156.0,
-          410.0,
-          50.0
+          420.0,
+          64.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Each bang (video tab) also gives the frame's strokes: points in -1..1, y up, with colour, brightness and width, layer by layer. Turn the video on to see them flow."
+         "text": "Each bang (video tab) sends the head to laser-chimera's bridge (chimera-laser) over the network: its lines, each tagged with the part it is (tongue, lips, skull...), and nothing else. The bridge places the head and picks what each projector draws."
         }
        },
        {
@@ -10833,8 +10803,8 @@
          "id": "obj-16",
          "maxclass": "newobj",
          "patching_rect": [
-          330.0,
-          212.0,
+          440.0,
+          232.0,
           66.6,
           22.0
          ],
@@ -10851,26 +10821,8 @@
          "id": "obj-17",
          "maxclass": "message",
          "patching_rect": [
-          330.0,
-          240.0,
-          50.0,
-          22.0
-         ],
-         "numinlets": 2,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "set 1"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-18",
-         "maxclass": "message",
-         "patching_rect": [
-          380.0,
-          240.0,
+          440.0,
+          260.0,
           50.0,
           22.0
          ],
@@ -10884,81 +10836,29 @@
        },
        {
         "box": {
+         "id": "obj-18",
+         "maxclass": "toggle",
+         "patching_rect": [
+          15.0,
+          232.0,
+          22.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          "int"
+         ],
+         "parameter_enable": 0
+        }
+       },
+       {
+        "box": {
          "id": "obj-19",
-         "maxclass": "toggle",
-         "patching_rect": [
-          15.0,
-          214.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-20",
          "maxclass": "newobj",
          "patching_rect": [
           45.0,
-          214.0,
-          130.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserout"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-21",
-         "maxclass": "comment",
-         "patching_rect": [
-          180.0,
-          216.0,
-          150.0,
-          36.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "a dictionary out of the fourth outlet"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-22",
-         "maxclass": "toggle",
-         "patching_rect": [
-          15.0,
-          254.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-23",
-         "maxclass": "newobj",
-         "patching_rect": [
-          45.0,
-          254.0,
+          232.0,
           130.0,
           22.0
          ],
@@ -10972,27 +10872,27 @@
        },
        {
         "box": {
-         "id": "obj-24",
+         "id": "obj-20",
          "maxclass": "comment",
          "patching_rect": [
           180.0,
-          256.0,
-          150.0,
-          36.0
+          234.0,
+          140.0,
+          20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "JSON to the host and port below"
+         "text": "send to the bridge"
         }
        },
        {
         "box": {
-         "id": "obj-25",
+         "id": "obj-21",
          "maxclass": "message",
          "patching_rect": [
           15.0,
-          297.0,
+          272.0,
           150.0,
           22.0
          ],
@@ -11006,11 +10906,11 @@
        },
        {
         "box": {
-         "id": "obj-26",
+         "id": "obj-22",
          "maxclass": "message",
          "patching_rect": [
           15.0,
-          323.0,
+          298.0,
           150.0,
           22.0
          ],
@@ -11019,755 +10919,39 @@
          "outlettype": [
           ""
          ],
-         "text": "laserport 9000"
+         "text": "laserport 8650"
         }
        },
        {
         "box": {
-         "id": "obj-27",
-         "maxclass": "message",
-         "patching_rect": [
-          15.0,
-          349.0,
-          150.0,
-          22.0
-         ],
-         "numinlets": 2,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "laserproto udp"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-28",
-         "maxclass": "message",
-         "patching_rect": [
-          15.0,
-          375.0,
-          150.0,
-          22.0
-         ],
-         "numinlets": 2,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "laserproto tcp"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-29",
+         "id": "obj-23",
          "maxclass": "comment",
          "patching_rect": [
           175.0,
-          299.0,
+          274.0,
           250.0,
-          120.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "UDP: one datagram a frame (65507 bytes at most: about 30 KB with the default layers, 120 KB with all of them). TCP: each frame on its own line. Sending runs on its own thread and drops a frame rather than wait."
-        }
-       },
-       {
-        "box": {
-         "id": "obj-30",
-         "maxclass": "comment",
-         "patching_rect": [
-          470.0,
-          132.0,
-          340.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "Layers for the laser",
-         "fontface": 1,
-         "fontsize": 14.0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-31",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          162.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-32",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          162.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserhead"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-33",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          164.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "skull, face, neck, walls, teeth"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-34",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          188.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-35",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          188.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend lasermouth"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-36",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          190.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "tongue, jaw, lips, soft palate"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-37",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          214.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-38",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          214.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend lasertext"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-39",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          216.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "words at the lips"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-40",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          240.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-41",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          240.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserairway"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-42",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          242.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "airway cross-sections"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-43",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          266.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-44",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          266.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserfibres"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-45",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          268.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "tongue fibres"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-46",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          292.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-47",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          292.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserhandles"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-48",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          294.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "drag handles"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-49",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          318.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-50",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          318.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserreadouts"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-51",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          320.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "formants, numbers"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-52",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          344.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-53",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          344.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend lasertrails"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-54",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          346.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "afterglow"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-55",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          370.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-56",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          370.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserparticles"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-57",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          372.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "airflow streaks"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-58",
-         "maxclass": "toggle",
-         "patching_rect": [
-          470.0,
-          396.0,
-          22.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-59",
-         "maxclass": "newobj",
-         "patching_rect": [
-          500.0,
-          396.0,
-          140.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "prepend laserturbulence"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-60",
-         "maxclass": "comment",
-         "patching_rect": [
-          645.0,
-          398.0,
-          170.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "sparks (points)"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-61",
-         "maxclass": "comment",
-         "patching_rect": [
-          470.0,
-          428.0,
-          340.0,
           36.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A layer can go to the laser while hidden on screen, and the other way round."
+         "text": "the bridge's address and port (8650 unless it was started with --port)"
         }
        },
        {
         "box": {
-         "id": "obj-62",
+         "id": "obj-24",
          "maxclass": "comment",
          "patching_rect": [
           15.0,
-          432.0,
-          400.0,
-          22.0
+          332.0,
+          420.0,
+          110.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "The frame, as Max sees it",
-         "fontface": 1,
-         "fontsize": 14.0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-63",
-         "maxclass": "newobj",
-         "patching_rect": [
-          15.0,
-          458.0,
-          81.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "text": "r ---laser"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-64",
-         "maxclass": "newobj",
-         "patching_rect": [
-          15.0,
-          488.0,
-          170.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 3,
-         "outlettype": [
-          "",
-          "",
-          ""
-         ],
-         "text": "dict.unpack frame: time:"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-65",
-         "maxclass": "number",
-         "patching_rect": [
-          15.0,
-          518.0,
-          60.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 2,
-         "outlettype": [
-          "",
-          "bang"
-         ],
-         "parameter_enable": 0
-        }
-       },
-       {
-        "box": {
-         "id": "obj-66",
-         "maxclass": "flonum",
-         "patching_rect": [
-          90.0,
-          518.0,
-          62.0,
-          22.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 2,
-         "outlettype": [
-          "",
-          "bang"
-         ],
-         "parameter_enable": 0,
-         "format": 6
-        }
-       },
-       {
-        "box": {
-         "id": "obj-67",
-         "maxclass": "comment",
-         "patching_rect": [
-          160.0,
-          520.0,
-          120.0,
-          20.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "frame, time (s)"
-        }
-       },
-       {
-        "box": {
-         "id": "obj-68",
-         "maxclass": "dict.view",
-         "patching_rect": [
-          470.0,
-          472.0,
-          340.0,
-          200.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": []
-        }
-       },
-       {
-        "box": {
-         "id": "obj-69",
-         "maxclass": "comment",
-         "patching_rect": [
-          15.0,
-          550.0,
-          400.0,
-          36.0
-         ],
-         "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "Each stroke: layer, color [r g b], alpha, width, points [[x y] ...]. dict.serialize turns the dictionary back into JSON text."
+         "text": "Keep the video running: the bridge blanks the lasers after a second with no frame. On another computer, start the bridge with --lan and set laserhost to that computer's address. Only one sender draws at a time: while a browser's laser output is on, chimera~'s frames are ignored. The Max window says when chimera~ connects, and what the bridge complains about."
         }
        }
       ],
@@ -11840,45 +11024,6 @@
        {
         "patchline": {
          "source": [
-          "obj-16",
-          0
-         ],
-         "destination": [
-          "obj-18",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-19",
-          0
-         ],
-         "destination": [
-          "obj-20",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-20",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
           "obj-18",
           0
          ],
@@ -11892,531 +11037,50 @@
        {
         "patchline": {
          "source": [
+          "obj-19",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-17",
+          0
+         ],
+         "destination": [
+          "obj-18",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-21",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
           "obj-22",
           0
          ],
          "destination": [
-          "obj-23",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-23",
-          0
-         ],
-         "destination": [
           "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-22",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-25",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-26",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-27",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-28",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-31",
-          0
-         ],
-         "destination": [
-          "obj-32",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-32",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-17",
-          0
-         ],
-         "destination": [
-          "obj-31",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-34",
-          0
-         ],
-         "destination": [
-          "obj-35",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-35",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-17",
-          0
-         ],
-         "destination": [
-          "obj-34",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-37",
-          0
-         ],
-         "destination": [
-          "obj-38",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-38",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-17",
-          0
-         ],
-         "destination": [
-          "obj-37",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-40",
-          0
-         ],
-         "destination": [
-          "obj-41",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-41",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-40",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-43",
-          0
-         ],
-         "destination": [
-          "obj-44",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-44",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-43",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-46",
-          0
-         ],
-         "destination": [
-          "obj-47",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-47",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-46",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-49",
-          0
-         ],
-         "destination": [
-          "obj-50",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-50",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-49",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-52",
-          0
-         ],
-         "destination": [
-          "obj-53",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-53",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-52",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-55",
-          0
-         ],
-         "destination": [
-          "obj-56",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-56",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-55",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-58",
-          0
-         ],
-         "destination": [
-          "obj-59",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-59",
-          0
-         ],
-         "destination": [
-          "obj-13",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-18",
-          0
-         ],
-         "destination": [
-          "obj-58",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-63",
-          0
-         ],
-         "destination": [
-          "obj-64",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-64",
-          0
-         ],
-         "destination": [
-          "obj-65",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-64",
-          1
-         ],
-         "destination": [
-          "obj-66",
-          0
-         ],
-         "hidden": 1
-        }
-       },
-       {
-        "patchline": {
-         "source": [
-          "obj-63",
-          0
-         ],
-         "destination": [
-          "obj-68",
           0
          ],
          "hidden": 1
@@ -12546,7 +11210,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,
@@ -13598,7 +12262,7 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes, and vector strokes for a laser.",
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Outlets: sound, the 2D head (Jitter), parameter changes; and it can send the head to laser projectors.",
          "fontsize": 12.0,
          "textcolor": [
           0.94,

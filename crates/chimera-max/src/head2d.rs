@@ -21,6 +21,7 @@ use chimera::phonetics::{planner, vowel_data};
 use chimera::voice::human_airway::HumanAirway;
 use chimera::voice::human_voice::{VoiceTelemetry, oversample_for};
 
+use crate::chlf::{self, stroke as sk};
 use crate::hershey::{self, Path};
 
 type Rgb = [f32; 3];
@@ -115,6 +116,9 @@ pub mod layer {
 #[derive(Clone, Debug)]
 pub struct Stroke {
     pub layer: u32,
+    /// which part of the head it is: its number in [`crate::chlf::STROKES`], or
+    /// [`crate::chlf::UNNAMED`]
+    pub stroke: u8,
     pub color: [f32; 3],
     /// brightness 0..1 (a beam's alpha; fading words and trails are dimmer)
     pub alpha: f32,
@@ -288,6 +292,8 @@ struct Raster {
     tmp: Vec<f32>,
     /// the layer being drawn ([`layer`])
     layer: u32,
+    /// the stroke being drawn ([`crate::chlf::STROKES`]), as anatomy.ts names each line
+    stroke: u8,
     /// the layers drawn into pixels, and the layers recorded as strokes
     screen: u32,
     laser: u32,
@@ -325,7 +331,7 @@ fn inside(poly: &[(f32, f32)], x: f32, y: f32) -> bool {
 
 impl Raster {
     fn new(w: usize, h: usize) -> Raster {
-        Raster { w, h, rgb: vec![0.0; w * h * 3], cov: vec![0.0; w * h], small: Vec::new(), tmp: Vec::new(), layer: layer::HEAD, screen: !0, laser: 0, strokes: Vec::new() }
+        Raster { w, h, rgb: vec![0.0; w * h * 3], cov: vec![0.0; w * h], small: Vec::new(), tmp: Vec::new(), layer: layer::HEAD, stroke: chlf::UNNAMED, screen: !0, laser: 0, strokes: Vec::new() }
     }
 
     /// Lay a path's coverage into `cov` (round joins and caps); returns the box it touched.
@@ -420,7 +426,7 @@ impl Raster {
                 if points.len() == 1 && pts.len() > 1 {
                     continue;
                 }
-                self.strokes.push(Stroke { layer: self.layer, color, alpha: o.alpha, width, points });
+                self.strokes.push(Stroke { layer: self.layer, stroke: self.stroke, color, alpha: o.alpha, width, points });
             }
         }
     }
@@ -868,33 +874,10 @@ impl Head2d {
         &self.raster.strokes
     }
 
-    /// The last frame for the laser, as JSON: points in -1..1, y up, the image's longer side
-    /// spanning -1..1 (so a 4:3 image's y runs -0.75..0.75); `width` in the same units.
-    ///
-    /// `{"format":"chimera-laser","version":1,"frame":n,"time":s,"aspect":w/h,
-    ///   "strokes":[{"layer":"mouth","color":[r,g,b],"alpha":a,"width":w,"points":[[x,y],...]},...]}`
-    pub fn laser_json(&self) -> String {
-        use std::fmt::Write;
-        let (w, h) = (self.raster.w as f32, self.raster.h as f32);
-        let half = w.max(h) / 2.0;
-        let mut out = String::with_capacity(64 + self.raster.strokes.iter().map(|s| 90 + s.points.len() * 18).sum::<usize>());
-        let _ = write!(out, "{{\"format\":\"chimera-laser\",\"version\":1,\"frame\":{},\"time\":{:.4},\"aspect\":{:.4},\"strokes\":[", self.frames, self.clock, w / h);
-        for (i, st) in self.raster.strokes.iter().enumerate() {
-            if i > 0 {
-                out.push(',');
-            }
-            let [r, g, b] = st.color;
-            let _ = write!(out, "{{\"layer\":\"{}\",\"color\":[{:.3},{:.3},{:.3}],\"alpha\":{:.3},\"width\":{:.4},\"points\":[", layer::name(st.layer), r, g, b, st.alpha.clamp(0.0, 1.0), st.width / half);
-            for (j, (x, y)) in st.points.iter().enumerate() {
-                if j > 0 {
-                    out.push(',');
-                }
-                let _ = write!(out, "[{:.4},{:.4}]", (x - w / 2.0) / half, (h / 2.0 - y) / half);
-            }
-            out.push_str("]}");
-        }
-        out.push_str("]}");
-        out
+    /// The last frame for the laser bridge: the head's named strokes as a content frame
+    /// ([`chlf::encode`]), numbered by the frames drawn.
+    pub fn laser_frame(&self) -> Vec<u8> {
+        chlf::encode(&self.raster.strokes, self.view.as_ref(), self.frames as u32)
     }
 
     /// [`Head2d::draw`] with the time since the last frame given (tests).
@@ -952,6 +935,7 @@ impl Head2d {
         let shown = [(Flags::HANDLES, layer::HANDLES), (Flags::READOUTS, layer::READOUTS), (Flags::PARTICLES, layer::PARTICLES), (Flags::TURBULENCE, layer::TURBULENCE), (Flags::TRAILS, layer::TRAILS), (Flags::TEXT, layer::TEXT)];
         self.raster.screen = shown.iter().filter(|(f, _)| flags.has(*f)).fold(layer::ALWAYS, |m, (_, l)| m | l);
         self.raster.strokes.clear();
+        self.raster.stroke = chlf::UNNAMED;
         self.frames += 1;
         self.paint(&a, snap, t, flags, dt);
         let (w, h) = (self.raster.w, self.raster.h);
@@ -1092,12 +1076,15 @@ impl Head2d {
         let r = &mut self.raster;
         r.layer = layer::HEAD;
         // widths are CSS pixels
-        let mut line = |s: &[Vec2], c: Rgb, width: f32, o: Beam| r.path(&[pts(s)], c, width * d, o, None);
-        line(&inset, BLUE_DIM, 0.9, beam(0.9));
-        line(&skull, BLUE_DIM, 0.9, CLOSED);
-        line(&brain, BLUE_MID, 1.1, CLOSED);
-        line(&sulcus, BLUE_DIM, 0.9, beam(1.0));
-        line(&eye, BLUE_MID, 1.1, beam(1.0));
+        let mut line = |id: u8, s: &[Vec2], c: Rgb, width: f32, o: Beam| {
+            r.stroke = id;
+            r.path(&[pts(s)], c, width * d, o, None)
+        };
+        line(sk("inset"), &inset, BLUE_DIM, 0.9, beam(0.9));
+        line(sk("skull"), &skull, BLUE_DIM, 0.9, CLOSED);
+        line(sk("brain"), &brain, BLUE_MID, 1.1, CLOSED);
+        line(sk("sulcus"), &sulcus, BLUE_DIM, 0.9, beam(1.0));
+        line(sk("eye"), &eye, BLUE_MID, 1.1, beam(1.0));
         // the lens, moved by the gaze (anatomy.ts → lens)
         let gz = &self.gaze;
         let off = 0.85 * k * gz.yaw.cos();
@@ -1112,7 +1099,7 @@ impl Head2d {
                 v(lc.x + x * cp - y * sp, lc.y + x * sp + y * cp)
             })
             .collect();
-        line(&lens, BLUE_DIM, 0.9, beam((1.0 - smoothstep(0.45, 0.9, self.face.lid)) as f32));
+        line(sk("lens"), &lens, BLUE_DIM, 0.9, beam((1.0 - smoothstep(0.45, 0.9, self.face.lid)) as f32));
         // lids and brow (anatomy.ts → eyeFeatures)
         let deg = std::f64::consts::PI / 180.0;
         let arc = |a0: f64, a1: f64| -> Vec<Vec2> { (0..=14).map(|i| a0 + (a1 - a0) * i as f64 / 14.0).map(|an| v(eye_c.x + 1.22 * k * an.cos(), eye_c.y + 1.08 * k * an.sin())).collect() };
@@ -1120,8 +1107,8 @@ impl Head2d {
         let up_end = 30.0 * deg + 14.0 * deg * wide;
         let lo = -32.0 * deg;
         let up = up_end + (lo - up_end) * self.face.lid;
-        line(&arc(100.0 * deg, up), BLUE, 1.15, beam(0.9));
-        line(&arc(-78.0 * deg, lo), BLUE, 1.0, beam(0.75));
+        line(sk("lids"), &arc(100.0 * deg, up), BLUE, 1.15, beam(0.9));
+        line(sk("lids"), &arc(-78.0 * deg, lo), BLUE, 1.0, beam(0.75));
         let raise = 0.42 * k * self.face.brow;
         let knit = 0.3 * k * (-self.face.brow).max(0.0);
         let brow: Vec<Vec2> = (0..=12)
@@ -1131,31 +1118,34 @@ impl Head2d {
                 v(eye_c.x + 0.1 * k + 0.9 * k * u, eye_c.y + 1.4 * k + 0.2 * k * (1.0 - u * u) + raise - knit * front)
             })
             .collect();
-        line(&brow, BLUE, 1.4, beam(0.85));
+        line(sk("brow"), &brow, BLUE, 1.4, beam(0.85));
         for vt in &vertebrae {
-            line(vt, BLUE_DIM, 1.0, beam(1.0));
+            line(sk("vertebrae"), vt, BLUE_DIM, 1.0, beam(1.0));
         }
-        line(&cords[0], BLUE_DIM, 0.8, beam(0.8));
-        line(&cords[1], BLUE_DIM, 0.8, beam(0.6));
-        line(&nasal, BLUE_MID, 1.0, CLOSED);
+        line(sk("cords"), &cords[0], BLUE_DIM, 0.8, beam(0.8));
+        line(sk("cords"), &cords[1], BLUE_DIM, 0.8, beam(0.6));
+        line(sk("nasal"), &nasal, BLUE_MID, 1.0, CLOSED);
         for tb in &turbinates {
-            line(tb, BLUE_DIM, 0.9, beam(1.0));
+            line(sk("turbinates"), tb, BLUE_DIM, 0.9, beam(1.0));
         }
-        line(&pal_oral, BLUE_MID, 1.1, beam(1.0));
-        line(&pal_nasal, BLUE_MID, 1.1, beam(1.0));
-        line(&hyoid, BLUE_DIM, 1.0, beam(1.0));
-        line(&thyroid, BLUE_DIM, 1.0, beam(1.0));
+        line(sk("palateOral"), &pal_oral, BLUE_MID, 1.1, beam(1.0));
+        line(sk("palateNasal"), &pal_nasal, BLUE_MID, 1.1, beam(1.0));
+        line(sk("hyoid"), &hyoid, BLUE_DIM, 1.0, beam(1.0));
+        line(sk("thyroid"), &thyroid, BLUE_DIM, 1.0, beam(1.0));
         for tr in &trachea {
-            line(tr, BLUE_MID, 1.0, beam(1.0));
+            line(sk("trachea"), tr, BLUE_MID, 1.0, beam(1.0));
         }
         for rg in &rings {
-            line(rg, BLUE_DIM, 0.9, beam(1.0));
+            line(sk("rings"), rg, BLUE_DIM, 0.9, beam(1.0));
         }
 
         // the airway's cross-sections: lit by sound pressure, else a dim grid
         drop(line);
         r.layer = layer::AIRWAY;
-        let mut line = |s: &[Vec2], c: Rgb, width: f32, o: Beam| r.path(&[pts(s)], c, width * d, o, None);
+        let mut line = |id: u8, s: &[Vec2], c: Rgb, width: f32, o: Beam| {
+            r.stroke = id;
+            r.path(&[pts(s)], c, width * d, o, None)
+        };
         let n_t = t.pressure_rms.len();
         let (n_ph, n_or) = (snap.n_ph, n_t.saturating_sub(snap.n_ph));
         let tele_ok = n_ph > 0 && n_or > 0;
@@ -1170,9 +1160,9 @@ impl Head2d {
         for gs in &f.grid {
             if tele_ok {
                 let lvl = pressure_level(t.pressure_rms[node(gs.s)] as f64).powf(0.85) as f32;
-                line(&[gs.inner, gs.outer], heat(lvl), 1.15, beam(0.35 + 0.65 * lvl));
+                line(sk("pressure"), &[gs.inner, gs.outer], heat(lvl), 1.15, beam(0.35 + 0.65 * lvl));
             } else {
-                line(&[gs.inner, gs.outer], BLUE_DIM, 0.9, beam(0.7));
+                line(sk("grid"), &[gs.inner, gs.outer], BLUE_DIM, 0.9, beam(0.7));
             }
         }
         drop(line);
@@ -1204,6 +1194,7 @@ impl Head2d {
             Some(v(ix + (ox2 - ix) * wgt, iy + (oy2 - iy) * wgt))
         };
         r.layer = layer::PARTICLES;
+        r.stroke = chlf::UNNAMED;
         if want_particles && tele_ok && t.flow.len() >= n_t && t.ph_areas.len() + t.or_areas.len() >= n_t {
             let area = |i: usize| if i < t.ph_areas.len() { t.ph_areas[i] } else { t.or_areas[i - t.ph_areas.len()] } as f64;
             let lip_s = f.lip_s;
@@ -1239,6 +1230,7 @@ impl Head2d {
 
         // afterglow: where the tongue, jaw and lips were a moment ago
         r.layer = layer::TRAILS;
+        r.stroke = sk("echoes");
         if want_trails {
             if self.clock - self.last_echo >= 0.028 {
                 self.last_echo = self.clock;
@@ -1264,17 +1256,20 @@ impl Head2d {
 
         // skin, airway walls, teeth, folds
         r.layer = layer::HEAD;
-        let mut line = |s: &[Vec2], c: Rgb, width: f32, o: Beam| r.path(&[pts(s)], c, width * d, o, None);
-        line(&puffed(&skin_lower), BLUE, 1.7, HOT);
-        line(&puffed(&skin_upper), BLUE, 1.7, HOT);
-        line(&outer_wall, BLUE, 1.4, HOT);
-        line(&f.inner, BLUE, 1.3, beam(0.9));
-        line(&glottis_wall, BLUE, 1.2, beam(0.8));
-        line(&f.epiglottis[..3.min(f.epiglottis.len())], BLUE, 2.2, beam(0.85));
-        line(&f.upper_teeth, BLUE_MID, 1.1, CLOSED);
-        line(&lower_teeth, BLUE_MID, 1.1, beam(1.0));
+        let mut line = |id: u8, s: &[Vec2], c: Rgb, width: f32, o: Beam| {
+            r.stroke = id;
+            r.path(&[pts(s)], c, width * d, o, None)
+        };
+        line(sk("skinLower"), &puffed(&skin_lower), BLUE, 1.7, HOT);
+        line(sk("skinUpper"), &puffed(&skin_upper), BLUE, 1.7, HOT);
+        line(sk("outerWall"), &outer_wall, BLUE, 1.4, HOT);
+        line(sk("innerWall"), &f.inner, BLUE, 1.3, beam(0.9));
+        line(sk("glottisWall"), &glottis_wall, BLUE, 1.2, beam(0.8));
+        line(sk("epiglottis"), &f.epiglottis[..3.min(f.epiglottis.len())], BLUE, 2.2, beam(0.85));
+        line(sk("upperTeeth"), &f.upper_teeth, BLUE_MID, 1.1, CLOSED);
+        line(sk("lowerTeeth"), &lower_teeth, BLUE_MID, 1.1, beam(1.0));
         for fo in &folds {
-            line(fo, BLUE, 1.0, beam(1.0));
+            line(sk("folds"), fo, BLUE, 1.0, beam(1.0));
         }
         drop(line);
 
@@ -1282,17 +1277,25 @@ impl Head2d {
         let tongue = pts(&f.tongue);
         let fib: Path = fibres.iter().map(|fb| pts(fb)).collect();
         r.layer = layer::FIBRES;
+        r.stroke = sk("fibres");
         r.path(&fib, GREEN, 0.8 * d, beam(0.32), Some(&tongue));
         r.layer = layer::MOUTH;
+        r.stroke = sk("tongue");
         r.path(&[tongue.clone()], GREEN, 1.6 * d, HOT, None);
+        r.stroke = sk("jawLower");
         r.path(&[pts(&jaw_lower)], RED, 1.5 * d, HOT, None);
+        r.stroke = sk("jawUpper");
         r.path(&[pts(&jaw_upper)], RED, 1.0 * d, beam(0.45), None);
+        r.stroke = sk("upperLip");
         r.path(&[pts(&chaikin(&puffed(&f.upper_lip), 2))], PINK, 1.5 * d, HOT, None);
+        r.stroke = sk("lowerLip");
         r.path(&[pts(&chaikin(&puffed(&f.lower_lip), 2))], PINK, 1.5 * d, HOT, None);
+        r.stroke = sk("velum");
         r.path(&[pts(&chaikin(&f.velum, 3))], WHITE, 1.25 * d, beam(0.92), None);
 
         // turbulence: white sparks just past the noise source (anatomy.ts → drawTurbulence)
         r.layer = layer::TURBULENCE;
+        r.stroke = chlf::UNNAMED;
         if want_turbulence && t.noise_level > 1.0 && t.noise_node >= 0 {
             if let Some((_, _, air)) = self.airway.as_ref() {
                 let br = t.noise_node as usize;
@@ -1684,26 +1687,55 @@ mod tests {
     }
 
     #[test]
-    fn the_laser_json_is_valid_with_points_in_minus_one_to_one() {
-        let h = laser_frames(Flags::ALL, layer::HEAD | layer::MOUTH | layer::TEXT, 8);
-        let j: serde_json::Value = serde_json::from_str(&h.laser_json()).unwrap();
-        assert_eq!(j["format"], "chimera-laser");
-        assert_eq!(j["frame"], 8);
-        let strokes = j["strokes"].as_array().unwrap();
-        assert_eq!(strokes.len(), h.strokes().len());
-        let mut top = f64::MIN;
-        for st in strokes {
-            assert!(["head", "mouth", "text"].contains(&st["layer"].as_str().unwrap()));
-            for p in st["points"].as_array().unwrap() {
-                let (x, y) = (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
-                assert!((-1.0..=1.0).contains(&x) && (-0.75..=0.75).contains(&y), "{x} {y}");
+    fn the_laser_frame_is_the_heads_named_strokes_fitted_to_its_box() {
+        use crate::chlf::{self, STROKES, layer_of};
+        // everything recorded, the effects included: only the head's own strokes go out
+        let h = laser_frames(Flags::ALL, (1u32 << 10) - 1, 8);
+        let (seq, blackout, paths) = chlf::tests::decode(&h.laser_frame());
+        assert_eq!((seq, blackout), (8, false));
+        let mut names = std::collections::BTreeSet::new();
+        let mut top = f32::MIN;
+        for (_, rgb, pr, ly, pts) in &paths {
+            assert!(pr != &chlf::priority::EFFECTS && *ly == layer_of(*pr) && *ly != 0, "priority {pr} layer {ly}");
+            assert!(rgb.iter().any(|&c| c > 0), "a black path");
+            for &[x, y] in pts {
+                assert!((-1.0..=1.0).contains(&x) && (-1.0..=1.0).contains(&y), "{x} {y}");
                 top = top.max(y);
             }
         }
-        // y up: the skull is near the top
-        assert!(top > 0.5, "highest point {top}");
-        // the size a frame of the head and mouth makes, for the UDP limit
-        eprintln!("laser frame: {} strokes, {} points, {} bytes", strokes.len(), h.strokes().iter().map(|s| s.points.len()).sum::<usize>(), h.laser_json().len());
+        for st in h.strokes().iter().filter(|s| chlf::is_head(s.stroke)) {
+            names.insert(STROKES[st.stroke as usize].0);
+        }
+        // every stroke of the head itself (the eye's lens and lids, the folds, the fibres...)
+        let want: std::collections::BTreeSet<&str> = STROKES.iter().filter(|s| s.1 != chlf::priority::EFFECTS).map(|s| s.0).collect();
+        assert_eq!(names, want);
+        // y up: the crown is near the top of the box
+        assert!(top > 0.8, "highest point {top}");
+        eprintln!("laser frame: {} paths, {} points, {} bytes", paths.len(), paths.iter().map(|p| p.4.len()).sum::<usize>(), h.laser_frame().len());
+    }
+
+    #[test]
+    fn the_laser_frame_does_not_depend_on_the_image_size() {
+        use crate::chlf;
+        let mut tops = Vec::new();
+        for (w, h) in [(640, 480), (320, 480), (1280, 720)] {
+            let c = Chimera::new(48000.0);
+            c.message("vowel", &[f64::NAN], "a").unwrap();
+            let mut head = Head2d::new(w, h);
+            head.set_laser(layer::HEAD);
+            let mut b = vec![0f32; 1600];
+            let mut t = VoiceTelemetry::default();
+            c.render(&mut b);
+            let snap = c.snapshot_into(&mut t);
+            head.draw_dt(snap, &t, Flags(0), 1.0 / 30.0);
+            let (_, _, paths) = chlf::tests::decode(&head.laser_frame());
+            // the skull's highest point
+            let skull = paths.iter().filter(|p| p.2 == chlf::priority::SHELL).flat_map(|p| p.4.iter()).map(|q| q[1]).fold(f32::MIN, f32::max);
+            tops.push(skull);
+        }
+        for t in &tops[1..] {
+            assert!((t - tops[0]).abs() < 0.01, "{tops:?}");
+        }
     }
 
     #[test]

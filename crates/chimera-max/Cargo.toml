@@ -12,7 +12,8 @@ crate-type = ["staticlib", "rlib"]
 [dependencies]
 chimera = { path = "../chimera" }
 flate2 = "1"
-socket2 = "0.6"
+serde_json = "1"
+# the laser bridge's WebSocket (laser-chimera uses the same)
+tungstenite = { version = "0.26", default-features = false, features = ["handshake"] }
 
 [dev-dependencies]
-serde_json = "1"

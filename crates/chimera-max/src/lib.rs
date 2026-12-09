@@ -11,6 +11,7 @@
 
 pub mod head2d;
 mod hershey;
+pub mod chlf;
 pub mod laser;
 pub mod speech;
 mod hershey_data;
@@ -61,10 +62,9 @@ pub const PARAMS_HELP: &str = "chimera~ messages:
     window isn't the matrix's size); shift-drag the lips to spread them; tipFree 1 frees the tip
   changes: every parameter that changes comes out of the third outlet as <name> <value>
     (body <female> <child>); dump sends them all
-  laser: each bang's strokes, points in -1..1 (y up), as a dictionary out of the fourth outlet
-    (@laserout 1) and as JSON to a host (@lasersend 1 @laserhost 127.0.0.1 @laserport 9000
-    @laserproto udp|tcp); layers, each 1 or 0: laserhead lasermouth lasertext (default 1),
-    laserairway laserfibres laserhandles laserreadouts lasertrails laserparticles laserturbulence
+  laser: each bang's head to laser-chimera's bridge (@lasersend 1 @laserhost <its address>
+    @laserport 8650): the head's lines only, tagged by part; the bridge places and draws them,
+    and blanks after a second with no frame, so keep banging
   help | version (post the release)";
 
 /// What the performer has set, kept so a rebuilt engine (new sample rate) sounds the same, and
@@ -618,29 +618,122 @@ mod tests {
         assert!(off < on * 0.05, "note off: rms {off} vs {on}");
     }
 
+    /// Against laser-chimera's real bridge, started disarmed with a sim projector on its own config:
+    /// `chimera-laser --port 8651 --config <scratch>/laser.json`, then
+    /// `CHIMERA_LASER_BRIDGE=127.0.0.1:8651 cargo test -p chimera-max -- --ignored real_bridge`.
+    /// Adds a sim projector and watches its preview (disarmed, the bridge writes blank frames to
+    /// the DAC but previews what would draw) while the voice moves from "a" to "i" and back: the
+    /// head must be drawn and follow the voice, with no error from the bridge. (A disarmed bridge
+    /// keeps previewing the last head it got, so a still head proves nothing.)
     #[test]
-    fn a_laser_frame_through_the_c_calls_reaches_a_udp_receiver() {
-        let rx = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
-        rx.set_read_timeout(Some(std::time::Duration::from_secs(5))).unwrap();
-        let port = rx.local_addr().unwrap().port() as u32;
+    #[ignore = "needs a running bridge: CHIMERA_LASER_BRIDGE=host:port"]
+    fn real_bridge_draws_the_head() {
+        use std::collections::BTreeSet;
+        use std::time::{Duration, Instant};
+        use tungstenite::Message;
+        let addr = std::env::var("CHIMERA_LASER_BRIDGE").expect("CHIMERA_LASER_BRIDGE=host:port");
+        let (host, port) = addr.rsplit_once(':').unwrap();
+        let port: u32 = port.parse().unwrap();
+        // a control client, as laser.html is
+        let (mut ctl, _) = tungstenite::connect(format!("ws://{addr}/")).unwrap();
+        if let tungstenite::stream::MaybeTlsStream::Plain(s) = ctl.get_mut() {
+            s.set_read_timeout(Some(Duration::from_millis(20))).unwrap();
+        }
+        for m in [r#"{"type":"hello","role":"control","version":8}"#, r#"{"type":"addProjector","dac":{"kind":"sim","name":"max-test"},"name":"max test"}"#, r#"{"type":"preview","enabled":true,"hz":20,"binary":true}"#] {
+            ctl.send(Message::text(m)).unwrap();
+        }
+        let c = Box::into_raw(Box::new(Chimera::new(48000.0)));
+        let v = chimera_max_video_new(640, 480);
+        let host = CString::new(host).unwrap();
+        let mut notes = Vec::new();
+        // the lit points of each different preview, and the bridge's errors
+        let (mut heads, mut most, mut errors) = (BTreeSet::new(), 0usize, Vec::new());
+        unsafe {
+            chimera_max_video_laser_send(v, 1, host.as_ptr(), port);
+            let t0 = Instant::now();
+            let mut vowel = "";
+            while t0.elapsed() < Duration::from_secs(4) {
+                let want = if (t0.elapsed().as_millis() / 1000) % 2 == 0 { "a" } else { "i" };
+                if want != vowel {
+                    vowel = want;
+                    (*c).message("vowel", &[f64::NAN], vowel).unwrap();
+                }
+                // a bang every 33 ms, as a qmetro would; the voice runs meanwhile
+                let mut b = vec![0f32; 1600];
+                (*c).render(&mut b);
+                let (mut w, mut h) = (0usize, 0usize);
+                chimera_max_video_draw(c, v, 0, &mut w, &mut h);
+                chimera_max_video_laser_frame(v);
+                let mut err = 0u32;
+                loop {
+                    let n = chimera_max_video_laser_note(v, &mut err);
+                    if n.is_null() {
+                        break;
+                    }
+                    notes.push((err, CStr::from_ptr(n).to_string_lossy().into_owned()));
+                }
+                loop {
+                    match ctl.read() {
+                        // a preview: npts × (f32 x, f32 y, u8 r, g, b, 0) after its id
+                        Ok(Message::Binary(b)) if b.len() >= 12 && b[..4] == 0x504C_4843u32.to_le_bytes() => {
+                            let idlen = u16::from_le_bytes([b[6], b[7]]) as usize;
+                            let lit: Vec<u8> = b[12 + idlen..].chunks(12).filter(|q| q[8..11].iter().any(|&c| c > 0)).flatten().copied().collect();
+                            most = most.max(lit.len() / 12);
+                            if !lit.is_empty() {
+                                heads.insert(lit);
+                            }
+                        }
+                        Ok(Message::Text(t)) if t.as_str().contains(r#""type":"error""#) => errors.push(t.as_str().to_owned()),
+                        Ok(_) => {}
+                        Err(_) => break,
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(33));
+            }
+            chimera_max_video_free(v);
+            drop(Box::from_raw(c));
+        }
+        eprintln!("the bridge previewed {} different heads, at most {most} lit points; notes {notes:?}", heads.len());
+        assert!(errors.is_empty(), "the bridge: {errors:?}");
+        assert!(notes.iter().all(|(e, _)| *e == 0) && notes.iter().any(|(_, n)| n.contains("connected")), "{notes:?}");
+        assert!(most >= 200, "the head wasn't drawn: at most {most} lit points");
+        assert!(heads.len() >= 3, "the drawn head didn't follow the voice: {} different previews", heads.len());
+    }
+
+    #[test]
+    fn a_laser_frame_through_the_c_calls_reaches_the_bridge() {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port() as u32;
+        let bridge = std::thread::spawn(move || {
+            let (s, _) = l.accept().unwrap();
+            s.set_read_timeout(Some(std::time::Duration::from_secs(10))).unwrap();
+            let mut ws = tungstenite::accept(s).unwrap();
+            loop {
+                if let tungstenite::Message::Binary(b) = ws.read().unwrap() {
+                    return b.to_vec();
+                }
+            }
+        });
         let c = Box::into_raw(Box::new(Chimera::new(48000.0)));
         let v = chimera_max_video_new(640, 480);
         let host = CString::new("127.0.0.1").unwrap();
         unsafe {
             (*c).message("vowel", &[f64::NAN], "a").unwrap();
-            chimera_max_video_laser(v, head2d::layer::HEAD | head2d::layer::MOUTH);
-            chimera_max_video_laser_net(v, 1, host.as_ptr(), port, 0);
+            chimera_max_video_laser_send(v, 1, host.as_ptr(), port);
             let (mut w, mut h) = (0usize, 0usize);
             assert!(!chimera_max_video_draw(c, v, 0, &mut w, &mut h).is_null());
-            let json = CStr::from_ptr(chimera_max_video_laser_frame(v, 1)).to_str().unwrap().to_owned();
-            let mut buf = vec![0u8; 65_536];
-            let n = rx.recv(&mut buf).unwrap_or_else(|e| { let err = chimera_max_video_laser_error(v); panic!("{e}; sender: {:?}", (!err.is_null()).then(|| CStr::from_ptr(err))) });
-            assert_eq!(std::str::from_utf8(&buf[..n]).unwrap(), json);
-            assert!(json.starts_with("{\"format\":\"chimera-laser\"") && json.contains("\"layer\":\"mouth\""));
-            assert!(chimera_max_video_laser_error(v).is_null());
-            // off: no JSON asked for, nothing built
-            chimera_max_video_laser_net(v, 0, host.as_ptr(), port, 0);
-            assert!(chimera_max_video_laser_frame(v, 0).is_null());
+            chimera_max_video_laser_frame(v);
+            let (seq, _, paths) = chlf::tests::decode(&bridge.join().unwrap());
+            assert_eq!(seq, 1);
+            // the tongue (an articulator, layer 1) and the skull (the shell, layer 4) are there
+            assert!(paths.iter().any(|p| p.3 == 1) && paths.iter().any(|p| p.3 == 4));
+            let mut err = 9u32;
+            let note = chimera_max_video_laser_note(v, &mut err);
+            assert!(!note.is_null() && err == 0 && CStr::from_ptr(note).to_str().unwrap().contains("connected"));
+            // off: nothing recorded
+            chimera_max_video_laser_send(v, 0, host.as_ptr(), port);
+            assert!(!chimera_max_video_draw(c, v, 0, &mut w, &mut h).is_null());
+            assert!((*v).head().strokes().is_empty());
             chimera_max_video_free(v);
             drop(Box::from_raw(c));
         }
@@ -811,11 +904,10 @@ pub struct Video {
     drag: Option<Drag>,
     /// the size of the window the mouse coordinates come from, if it isn't the image's
     window: Option<(f64, f64)>,
-    /// the laser frames: sent here when a target is set, and the last one as text for Max
+    /// the head for laser-chimera's bridge: sent there while a target is set
     laser: laser::Sender,
     laser_on: bool,
-    laser_json: CString,
-    laser_error: CString,
+    laser_note: CString,
 }
 
 /// A handle being dragged: which, where the drag began (body cm), and the targets then.
@@ -827,7 +919,7 @@ struct Drag {
 
 impl Video {
     pub fn new(w: usize, h: usize) -> Video {
-        Video { head: head2d::Head2d::new(w, h), tele: VoiceTelemetry::default(), drag: None, window: None, laser: laser::Sender::new(), laser_on: false, laser_json: CString::default(), laser_error: CString::default() }
+        Video { head: head2d::Head2d::new(w, h), tele: VoiceTelemetry::default(), drag: None, window: None, laser: laser::Sender::new(), laser_on: false, laser_note: CString::default() }
     }
 
     pub fn head(&self) -> &head2d::Head2d {
@@ -961,81 +1053,64 @@ pub unsafe extern "C" fn chimera_max_video_mouse(h: *mut Chimera, v: *mut Video,
     let _ = catch_unwind(AssertUnwindSafe(|| v.mouse(h, x, y, down != 0, shift != 0, handles_shown != 0)));
 }
 
-/// Record these layers for the laser from the next frame on (`head2d::layer`: 1 head, 2 mouth,
-/// 4 airway, 8 fibres, 16 text, 32 handles, 64 readouts, 128 trails, 256 particles,
-/// 512 turbulence); 0 records none.
-///
-/// # Safety
-/// `v` must be a live handle.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn chimera_max_video_laser(v: *mut Video, mask: u32) {
-    if !v.is_null() {
-        unsafe { &mut *v }.head.set_laser(mask);
-    }
-}
-
-/// Send each laser frame to `host`:`port` (`tcp` 1: TCP, else UDP) while `on` is 1; 0 stops.
-/// Cheap to call on every frame: only a change does anything.
+/// Send the head to laser-chimera's bridge at `host`:`port` while `on` is 1 (from the next frame
+/// drawn: [`chimera_max_video_laser_frame`]); 0 closes the connection. Cheap to call on every
+/// frame: only a change does anything.
 ///
 /// # Safety
 /// `v` must be a live handle; `host` a C string or null.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn chimera_max_video_laser_net(v: *mut Video, on: u32, host: *const c_char, port: u32, tcp: u32) {
+pub unsafe extern "C" fn chimera_max_video_laser_send(v: *mut Video, on: u32, host: *const c_char, port: u32) {
     if v.is_null() {
         return;
     }
     let v = unsafe { &mut *v };
     let host = if host.is_null() { String::new() } else { unsafe { CStr::from_ptr(host) }.to_string_lossy().into_owned() };
     let _ = catch_unwind(AssertUnwindSafe(|| {
-        let target = (on != 0 && !host.is_empty() && port > 0 && port < 65536).then(|| laser::Target { host, port: port as u16, tcp: tcp != 0 });
+        let target = (on != 0 && !host.is_empty() && port > 0 && port < 65536).then(|| laser::Target { host, port: port as u16 });
         v.laser_on = target.is_some();
+        // the head itself: its outline, bones, airway and articulators, the tongue's fibres
+        v.head.set_laser(if v.laser_on { head2d::layer::HEAD | head2d::layer::MOUTH | head2d::layer::FIBRES } else { 0 });
         v.laser.set_target(target);
     }));
 }
 
-/// After a frame is drawn: its laser JSON (`head2d::Head2d::laser_json`), sent on if sending is
-/// on; returns the JSON if `want` is 1 (valid until the next call), else null.
+/// After a frame is drawn: send it to the bridge, if sending is on.
 ///
 /// # Safety
 /// `v` must be a live handle.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn chimera_max_video_laser_frame(v: *mut Video, want: u32) -> *const c_char {
+pub unsafe extern "C" fn chimera_max_video_laser_frame(v: *mut Video) {
     if v.is_null() {
-        return std::ptr::null();
+        return;
     }
     let v = unsafe { &mut *v };
-    if want == 0 && !v.laser_on {
-        return std::ptr::null();
+    if v.laser_on {
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            let frame = v.head.laser_frame();
+            v.laser.send(frame);
+        }));
     }
-    let ok = catch_unwind(AssertUnwindSafe(|| {
-        let json = v.head.laser_json();
-        if v.laser_on {
-            v.laser.send(&json);
-        }
-        if want != 0 {
-            v.laser_json = CString::new(json).unwrap_or_default();
-        }
-    }));
-    if ok.is_err() || want == 0 {
-        return std::ptr::null();
-    }
-    v.laser_json.as_ptr()
 }
 
-/// A problem sending laser frames since the last call (valid until the next), or null.
+/// The next thing the laser sender has to say, for the Max window (valid until the next call),
+/// or null; `error` is set to 1 for a problem, 0 for news.
 ///
 /// # Safety
-/// `v` must be a live handle.
+/// `v` must be a live handle; `error` writable or null.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn chimera_max_video_laser_error(v: *mut Video) -> *const c_char {
+pub unsafe extern "C" fn chimera_max_video_laser_note(v: *mut Video, error: *mut u32) -> *const c_char {
     if v.is_null() {
         return std::ptr::null();
     }
     let v = unsafe { &mut *v };
-    match v.laser.take_error() {
-        Some(e) => {
-            v.laser_error = CString::new(e).unwrap_or_default();
-            v.laser_error.as_ptr()
+    match v.laser.take_note() {
+        Some(n) => {
+            if !error.is_null() {
+                unsafe { *error = n.error as u32 };
+            }
+            v.laser_note = CString::new(n.text).unwrap_or_default();
+            v.laser_note.as_ptr()
         }
         None => std::ptr::null(),
     }
