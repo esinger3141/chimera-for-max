@@ -21,7 +21,7 @@ use chimera::phonetics::{planner, vowel_data};
 use chimera::voice::human_airway::HumanAirway;
 use chimera::voice::human_voice::{VoiceTelemetry, oversample_for};
 
-use crate::chlf::{self, stroke as sk};
+use crate::strokes::{self, stroke as sk};
 use crate::hershey::{self, Path};
 
 type Rgb = [f32; 3];
@@ -116,8 +116,8 @@ pub mod layer {
 #[derive(Clone, Debug)]
 pub struct Stroke {
     pub layer: u32,
-    /// which part of the head it is: its number in [`crate::chlf::STROKES`], or
-    /// [`crate::chlf::UNNAMED`]
+    /// which part of the head it is: its number in [`crate::strokes::STROKES`], or
+    /// [`crate::strokes::UNNAMED`]
     pub stroke: u8,
     pub color: [f32; 3],
     /// brightness 0..1 (a beam's alpha; fading words and trails are dimmer)
@@ -126,6 +126,15 @@ pub struct Stroke {
     pub width: f32,
     /// one point: a dot
     pub points: Vec<(f32, f32)>,
+}
+
+/// A named stroke for the laser outlet: its points in body cm, y up, as x y x y …
+#[derive(Clone, Debug, PartialEq)]
+pub struct BodyStroke {
+    pub name: &'static str,
+    pub color: [f32; 3],
+    pub alpha: f32,
+    pub xy: Vec<f64>,
 }
 
 /// What the engine was doing when the snapshot was taken.
@@ -292,7 +301,7 @@ struct Raster {
     tmp: Vec<f32>,
     /// the layer being drawn ([`layer`])
     layer: u32,
-    /// the stroke being drawn ([`crate::chlf::STROKES`]), as anatomy.ts names each line
+    /// the stroke being drawn ([`crate::strokes::STROKES`]), as anatomy.ts names each line
     stroke: u8,
     /// the layers drawn into pixels, and the layers recorded as strokes
     screen: u32,
@@ -331,7 +340,7 @@ fn inside(poly: &[(f32, f32)], x: f32, y: f32) -> bool {
 
 impl Raster {
     fn new(w: usize, h: usize) -> Raster {
-        Raster { w, h, rgb: vec![0.0; w * h * 3], cov: vec![0.0; w * h], small: Vec::new(), tmp: Vec::new(), layer: layer::HEAD, stroke: chlf::UNNAMED, screen: !0, laser: 0, strokes: Vec::new() }
+        Raster { w, h, rgb: vec![0.0; w * h * 3], cov: vec![0.0; w * h], small: Vec::new(), tmp: Vec::new(), layer: layer::HEAD, stroke: strokes::UNNAMED, screen: !0, laser: 0, strokes: Vec::new() }
     }
 
     /// Lay a path's coverage into `cov` (round joins and caps); returns the box it touched.
@@ -874,10 +883,24 @@ impl Head2d {
         &self.raster.strokes
     }
 
-    /// The last frame for the laser bridge: the head's named strokes as a content frame
-    /// ([`chlf::encode`]), numbered by the frames drawn.
-    pub fn laser_frame(&self) -> Vec<u8> {
-        chlf::encode(&self.raster.strokes, self.view.as_ref(), self.frames as u32)
+    /// The last frame's named strokes for the laser outlet, in body cm (y up), so they don't
+    /// depend on the image's size. Nothing drawn yet: none.
+    pub fn laser_strokes(&self) -> Vec<BodyStroke> {
+        let Some(view) = self.view.as_ref() else {
+            return Vec::new();
+        };
+        self.raster
+            .strokes
+            .iter()
+            .filter_map(|s| {
+                let name = strokes::name(s.stroke)?;
+                let xy = s.points.iter().flat_map(|&(x, y)| {
+                    let q = view.to_body(x as f64, y as f64);
+                    [q.x, q.y]
+                });
+                Some(BodyStroke { name, color: s.color, alpha: s.alpha, xy: xy.collect() })
+            })
+            .collect()
     }
 
     /// [`Head2d::draw`] with the time since the last frame given (tests).
@@ -935,7 +958,7 @@ impl Head2d {
         let shown = [(Flags::HANDLES, layer::HANDLES), (Flags::READOUTS, layer::READOUTS), (Flags::PARTICLES, layer::PARTICLES), (Flags::TURBULENCE, layer::TURBULENCE), (Flags::TRAILS, layer::TRAILS), (Flags::TEXT, layer::TEXT)];
         self.raster.screen = shown.iter().filter(|(f, _)| flags.has(*f)).fold(layer::ALWAYS, |m, (_, l)| m | l);
         self.raster.strokes.clear();
-        self.raster.stroke = chlf::UNNAMED;
+        self.raster.stroke = strokes::UNNAMED;
         self.frames += 1;
         self.paint(&a, snap, t, flags, dt);
         let (w, h) = (self.raster.w, self.raster.h);
@@ -1194,7 +1217,7 @@ impl Head2d {
             Some(v(ix + (ox2 - ix) * wgt, iy + (oy2 - iy) * wgt))
         };
         r.layer = layer::PARTICLES;
-        r.stroke = chlf::UNNAMED;
+        r.stroke = strokes::UNNAMED;
         if want_particles && tele_ok && t.flow.len() >= n_t && t.ph_areas.len() + t.or_areas.len() >= n_t {
             let area = |i: usize| if i < t.ph_areas.len() { t.ph_areas[i] } else { t.or_areas[i - t.ph_areas.len()] } as f64;
             let lip_s = f.lip_s;
@@ -1295,7 +1318,7 @@ impl Head2d {
 
         // turbulence: white sparks just past the noise source (anatomy.ts → drawTurbulence)
         r.layer = layer::TURBULENCE;
-        r.stroke = chlf::UNNAMED;
+        r.stroke = strokes::UNNAMED;
         if want_turbulence && t.noise_level > 1.0 && t.noise_node >= 0 {
             if let Some((_, _, air)) = self.airway.as_ref() {
                 let br = t.noise_node as usize;
@@ -1687,36 +1710,31 @@ mod tests {
     }
 
     #[test]
-    fn the_laser_frame_is_the_heads_named_strokes_fitted_to_its_box() {
-        use crate::chlf::{self, STROKES, layer_of};
-        // everything recorded, the effects included: only the head's own strokes go out
+    fn the_laser_strokes_are_the_heads_named_lines_in_body_cm() {
+        use crate::strokes::STROKES;
+        // the effects: drawn under their names too, but not part of the head itself
+        let effects = ["pressure", "grid", "echoes", "calipers"];
         let h = laser_frames(Flags::ALL, (1u32 << 10) - 1, 8);
-        let (seq, blackout, paths) = chlf::tests::decode(&h.laser_frame());
-        assert_eq!((seq, blackout), (8, false));
-        let mut names = std::collections::BTreeSet::new();
-        let mut top = f32::MIN;
-        for (_, rgb, pr, ly, pts) in &paths {
-            assert!(pr != &chlf::priority::EFFECTS && *ly == layer_of(*pr) && *ly != 0, "priority {pr} layer {ly}");
-            assert!(rgb.iter().any(|&c| c > 0), "a black path");
-            for &[x, y] in pts {
-                assert!((-1.0..=1.0).contains(&x) && (-1.0..=1.0).contains(&y), "{x} {y}");
-                top = top.max(y);
+        let out = h.laser_strokes();
+        let names: std::collections::BTreeSet<&str> = out.iter().map(|s| s.name).filter(|n| !effects.contains(n)).collect();
+        // every stroke of the head itself (the eye's lens and lids, the folds, the fibres...)
+        let want: std::collections::BTreeSet<&str> = STROKES.iter().copied().filter(|n| !effects.contains(n)).collect();
+        assert_eq!(names, want);
+        let mut top = f64::MIN;
+        for s in &out {
+            assert!(s.xy.len() >= 2 && s.xy.len() % 2 == 0, "{}: {} numbers", s.name, s.xy.len());
+            assert!(s.color.iter().any(|&c| c > 0.0), "{} is black", s.name);
+            if s.name == "skull" {
+                top = s.xy.chunks(2).map(|q| q[1]).fold(top, f64::max);
             }
         }
-        for st in h.strokes().iter().filter(|s| chlf::is_head(s.stroke)) {
-            names.insert(STROKES[st.stroke as usize].0);
-        }
-        // every stroke of the head itself (the eye's lens and lids, the folds, the fibres...)
-        let want: std::collections::BTreeSet<&str> = STROKES.iter().filter(|s| s.1 != chlf::priority::EFFECTS).map(|s| s.0).collect();
-        assert_eq!(names, want);
-        // y up: the crown is near the top of the box
-        assert!(top > 0.8, "highest point {top}");
-        eprintln!("laser frame: {} paths, {} points, {} bytes", paths.len(), paths.iter().map(|p| p.4.len()).sum::<usize>(), h.laser_frame().len());
+        // y up, in cm: the crown near the top of the head's box (anatomy.ts → HEAD: y to 23.5)
+        assert!((18.0..24.0).contains(&top), "the skull's highest point {top}");
+        eprintln!("laser strokes: {} lines, {} points", out.len(), out.iter().map(|s| s.xy.len() / 2).sum::<usize>());
     }
 
     #[test]
-    fn the_laser_frame_does_not_depend_on_the_image_size() {
-        use crate::chlf;
+    fn the_laser_strokes_do_not_depend_on_the_image_size() {
         let mut tops = Vec::new();
         for (w, h) in [(640, 480), (320, 480), (1280, 720)] {
             let c = Chimera::new(48000.0);
@@ -1728,13 +1746,12 @@ mod tests {
             c.render(&mut b);
             let snap = c.snapshot_into(&mut t);
             head.draw_dt(snap, &t, Flags(0), 1.0 / 30.0);
-            let (_, _, paths) = chlf::tests::decode(&head.laser_frame());
-            // the skull's highest point
-            let skull = paths.iter().filter(|p| p.2 == chlf::priority::SHELL).flat_map(|p| p.4.iter()).map(|q| q[1]).fold(f32::MIN, f32::max);
+            // the skull's highest point, cm
+            let skull = head.laser_strokes().iter().filter(|s| s.name == "skull").flat_map(|s| s.xy.chunks(2).map(|q| q[1]).collect::<Vec<_>>()).fold(f64::MIN, f64::max);
             tops.push(skull);
         }
         for t in &tops[1..] {
-            assert!((t - tops[0]).abs() < 0.01, "{tops:?}");
+            assert!((t - tops[0]).abs() < 0.1, "{tops:?}");
         }
     }
 

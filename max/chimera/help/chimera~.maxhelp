@@ -881,10 +881,11 @@
           22.0
          ],
          "numinlets": 1,
-         "numoutlets": 3,
+         "numoutlets": 4,
          "outlettype": [
           "signal",
           "jit_matrix",
+          "",
           ""
          ],
          "text": "chimera~"
@@ -976,6 +977,22 @@
          "id": "obj-47",
          "maxclass": "newobj",
          "patching_rect": [
+          710.0,
+          242.0,
+          81.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "s ---laser"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-48",
+         "maxclass": "newobj",
+         "patching_rect": [
           650.0,
           160.0,
           66.6,
@@ -991,7 +1008,7 @@
        },
        {
         "box": {
-         "id": "obj-48",
+         "id": "obj-49",
          "maxclass": "message",
          "patching_rect": [
           720.0,
@@ -1009,7 +1026,7 @@
        },
        {
         "box": {
-         "id": "obj-49",
+         "id": "obj-50",
          "maxclass": "comment",
          "patching_rect": [
           470.0,
@@ -1020,12 +1037,12 @@
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Left outlet: the voice. Second: the head, as a jit_matrix, each time chimera~ gets a bang (video tab). Third: every parameter that changes, as <name> <value> (outlet tab). The laser tab sends the head to laser projectors."
+         "text": "Left outlet: the voice. Second: the head, as a jit_matrix, each time chimera~ gets a bang (video tab). Third: every parameter that changes, as <name> <value> (outlet tab). Fourth: the head's lines, for chimera2laser~ (laser tab)."
         }
        },
        {
         "box": {
-         "id": "obj-50",
+         "id": "obj-51",
          "maxclass": "comment",
          "patching_rect": [
           470.0,
@@ -1408,11 +1425,11 @@
        {
         "patchline": {
          "source": [
-          "obj-47",
-          0
+          "obj-41",
+          3
          ],
          "destination": [
-          "obj-48",
+          "obj-47",
           0
          ],
          "hidden": 1
@@ -1422,6 +1439,19 @@
         "patchline": {
          "source": [
           "obj-48",
+          0
+         ],
+         "destination": [
+          "obj-49",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-49",
           0
          ],
          "destination": [
@@ -10790,12 +10820,12 @@
           15.0,
           156.0,
           420.0,
-          64.0
+          80.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Each bang (video tab) sends the head to laser-chimera's bridge (chimera-laser) over the network: its lines, each tagged with the part it is (tongue, lips, skull...), and nothing else. The bridge places the head and picks what each projector draws."
+         "text": "With @laser 1, each bang (video tab) sends the head's lines out of the fourth outlet: stroke <name> <r> <g> <b> <alpha> <x y ...> for each (tongue, lips, skull..., in body cm), then frame. chimera2laser~ (a separate package, chimera2laser-for-max) sends them to laser-chimera's bridge, which places the head and picks what each projector draws."
         }
        },
        {
@@ -10804,7 +10834,7 @@
          "maxclass": "newobj",
          "patching_rect": [
           440.0,
-          232.0,
+          242.0,
           66.6,
           22.0
          ],
@@ -10822,7 +10852,7 @@
          "maxclass": "message",
          "patching_rect": [
           440.0,
-          260.0,
+          270.0,
           50.0,
           22.0
          ],
@@ -10840,7 +10870,7 @@
          "maxclass": "toggle",
          "patching_rect": [
           15.0,
-          232.0,
+          242.0,
           22.0,
           22.0
          ],
@@ -10858,8 +10888,8 @@
          "maxclass": "newobj",
          "patching_rect": [
           45.0,
-          232.0,
-          130.0,
+          242.0,
+          100.0,
           22.0
          ],
          "numinlets": 1,
@@ -10867,7 +10897,7 @@
          "outlettype": [
           ""
          ],
-         "text": "prepend lasersend"
+         "text": "prepend laser"
         }
        },
        {
@@ -10875,83 +10905,121 @@
          "id": "obj-20",
          "maxclass": "comment",
          "patching_rect": [
-          180.0,
-          234.0,
-          140.0,
+          150.0,
+          244.0,
+          220.0,
           20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "send to the bridge"
+         "text": "the lines out of the fourth outlet"
         }
        },
        {
         "box": {
          "id": "obj-21",
-         "maxclass": "message",
+         "maxclass": "newobj",
          "patching_rect": [
           15.0,
-          272.0,
-          150.0,
+          282.0,
+          81.0,
           22.0
          ],
-         "numinlets": 2,
+         "numinlets": 1,
          "numoutlets": 1,
          "outlettype": [
           ""
          ],
-         "text": "laserhost 127.0.0.1"
+         "text": "r ---laser"
         }
        },
        {
         "box": {
          "id": "obj-22",
-         "maxclass": "message",
+         "maxclass": "newobj",
          "patching_rect": [
           15.0,
-          298.0,
-          150.0,
+          312.0,
+          280.0,
           22.0
          ],
-         "numinlets": 2,
+         "numinlets": 1,
          "numoutlets": 1,
          "outlettype": [
           ""
          ],
-         "text": "laserport 8650"
+         "text": "chimera2laser~ @host 127.0.0.1 @port 8650"
         }
        },
        {
         "box": {
          "id": "obj-23",
-         "maxclass": "comment",
+         "maxclass": "number",
          "patching_rect": [
-          175.0,
-          274.0,
-          250.0,
-          36.0
+          15.0,
+          342.0,
+          50.0,
+          22.0
          ],
          "numinlets": 1,
-         "numoutlets": 0,
-         "outlettype": [],
-         "text": "the bridge's address and port (8650 unless it was started with --port)"
+         "numoutlets": 2,
+         "outlettype": [
+          "",
+          "bang"
+         ],
+         "parameter_enable": 0
         }
        },
        {
         "box": {
          "id": "obj-24",
+         "maxclass": "newobj",
+         "patching_rect": [
+          70.0,
+          342.0,
+          102.60000000000001,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 2,
+         "outlettype": [
+          "",
+          ""
+         ],
+         "text": "route strokes"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-25",
          "maxclass": "comment",
          "patching_rect": [
-          15.0,
-          332.0,
-          420.0,
-          110.0
+          160.0,
+          344.0,
+          150.0,
+          20.0
          ],
          "numinlets": 1,
          "numoutlets": 0,
          "outlettype": [],
-         "text": "Keep the video running: the bridge blanks the lasers after a second with no frame. On another computer, start the bridge with --lan and set laserhost to that computer's address. Only one sender draws at a time: while a browser's laser output is on, chimera~'s frames are ignored. The Max window says when chimera~ connects, and what the bridge complains about."
+         "text": "lines in each frame"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-26",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          372.0,
+          420.0,
+          66.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Keep the video running: the bridge blanks the lasers after a second with no frame. On another computer, start the bridge with --lan and set chimera2laser~'s @host to that computer's address. The Max window says when it connects, and what the bridge complains about."
         }
        }
       ],
@@ -11067,7 +11135,7 @@
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-22",
           0
          ],
          "hidden": 1
@@ -11080,7 +11148,20 @@
           0
          ],
          "destination": [
-          "obj-13",
+          "obj-24",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-24",
+          0
+         ],
+         "destination": [
+          "obj-23",
           0
          ],
          "hidden": 1

@@ -66,7 +66,7 @@ The help patch has a tab for each topic:
 | voice | the source: pitch, pressure, breathiness, vibrato and more |
 | mouth | all 17 articulators, the vowels, `reset`, `@autoreset` |
 | video | drawing the head, dragging handles, what it draws |
-| laser | sending the head to laser projectors, through laser-chimera's bridge |
+| laser | the head's lines out of the fourth outlet, for laser projectors (with chimera2laser~) |
 | beats | beatbox sounds |
 | outlet | the parameter outlet, `dump`, and control over OSC (`udpreceive`) |
 
@@ -75,30 +75,29 @@ release. To change the release, edit `max/VERSION` and rebuild.
 
 ## Laser output
 
-`chimera~` can send the head to laser projectors through the bridge of the laser-chimera project
-(`chimera-laser`), on this computer or another one on the network:
+With `@laser 1`, each `bang` that draws the head also sends its lines out of the fourth outlet,
+for **chimera2laser~** (a separate package, chimera2laser-for-max), which sends them to the
+bridge of the laser-chimera project (`chimera-laser`) for laser projectors:
 
-- `@lasersend 1`: each `bang` that draws the head also sends it to the bridge.
-- `@laserhost` (default `127.0.0.1`) and `@laserport` (default `8650`): where the bridge is. For
-  a bridge on another computer, start it with `--lan` and give its address here.
+```
+[chimera~ @laser 1]
+ |   |   |   |
+ ~   matrix  changes   [chimera2laser~ @host 127.0.0.1]
+```
+
+Each frame is a `stroke` message per line, then `frame`:
+
+- `stroke <name> <r> <g> <b> <alpha> <x> <y> <x> <y> ...`: one line, named as the browser names
+  it (`tongue`, `upperLip`, `skull`, …, laserStrokes.ts → FLAT_STROKES), its colour (0 to 1) and
+  brightness, and its points in body cm, y up (the head's own space, so the jit.matrix's size
+  doesn't change it)
+- `frame`: the frame is complete
 
 Only drawing data goes out: the head's lines (skin, skull, eye, brain, spine, airway, teeth, vocal
-folds, and the tongue, jaw, lips and velum with the tongue's fibres), each with its colour and the
-part of the head it is, under the same names the browser uses. Words, readouts, handles, airflow,
-turbulence, sound pressure and afterglow are not sent. The bridge does the rest: where the head
-sits, brightness and point limits, and which projector draws which parts.
-
-- Keep the video running: the bridge blanks the lasers after a second with no frame.
-- One sender draws at a time. While a browser's laser output is on, `chimera~`'s frames are
-  ignored, and the Max window says so.
-- The Max window also says when `chimera~` connects, and when the bridge can't be reached. It
-  tries again once a second. Sending runs on its own thread and drops a frame rather than wait,
-  so Max never waits on the network.
-
-The frames are the bridge's binary content frames over a WebSocket (laser-chimera's
-`docs/laser.md` → Wire protocol), one per `bang`, about 13 KB each. Points are fitted to the
-head's fixed box (the browser's `HEAD`), not to the matrix, so the jit.matrix's size doesn't
-change what the lasers draw.
+folds, and the tongue, jaw, lips and velum with the tongue's fibres). Words, readouts, handles,
+airflow, turbulence and afterglow are not sent. chimera2laser~ does the rest: what the lasers draw
+of it, fitting it to the bridge's head, and the network. Keep the video running: the bridge
+blanks the lasers after a second with no frame.
 
 ## Build it yourself
 

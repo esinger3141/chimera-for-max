@@ -32,9 +32,9 @@ extern unsigned chimera_max_poll(ChimeraHandle* h);
 extern void chimera_max_warm(void);
 extern const char* chimera_max_text(ChimeraHandle* h);
 extern const char* chimera_max_take_changes(ChimeraHandle* h);
-extern void chimera_max_video_laser_send(ChimeraVideo* v, unsigned on, const char* host, unsigned port);
-extern void chimera_max_video_laser_frame(ChimeraVideo* v);
-extern const char* chimera_max_video_laser_note(ChimeraVideo* v, unsigned* error);
+extern void chimera_max_video_laser(ChimeraVideo* v, unsigned on);
+extern unsigned chimera_max_video_laser_strokes(ChimeraVideo* v);
+extern const char* chimera_max_video_laser_stroke(ChimeraVideo* v, unsigned i, float* rgba, const double** xy, size_t* n);
 
 /* max/VERSION, passed in by max/build.sh */
 #ifndef CHIMERA_MAX_VERSION
@@ -57,6 +57,8 @@ typedef struct _chimera {
     void* video_out;
     /* every parameter that changes, as "name value", like vst~'s parameter outlet */
     void* params_out;
+    /* the head's lines for chimera2laser~ (@laser) */
+    void* laser_out;
     /* what the video draws besides the head (attributes, 1 on, 0 off) */
     long show_handles;
     long show_params;
@@ -72,11 +74,12 @@ typedef struct _chimera {
     double window[2];
     /* while speaking: reports each word and the end, out of the parameter outlet */
     void* speech_clock;
-    /* the laser: each frame's head to laser-chimera's bridge at a host and port (@lasersend),
-       as drawing data only; the bridge places it and picks what each projector draws */
-    long laser_send;
-    t_symbol* laser_host;
-    long laser_port;
+    /* the laser: each frame's head out of the laser outlet (@laser), for chimera2laser~, as
+       drawing data only: each line named, in body cm */
+    long laser;
+    /* a line's message, grown as needed */
+    t_atom* laser_atoms;
+    long laser_atoms_size;
 } t_chimera;
 
 /* how often a speaking voice is checked for its next word (ms) */
@@ -240,8 +243,10 @@ static void chimera_assist(t_chimera* x, void* b, long m, long a, char* s)
         strcpy(s, "(signal) the voice");
     } else if (a == 1) {
         strcpy(s, "(matrix) the 2D head, 4-plane char, on each bang");
-    } else {
+    } else if (a == 2) {
         strcpy(s, "(anything) parameter changes: name value");
+    } else {
+        strcpy(s, "(anything) to chimera2laser~ (@laser 1): stroke <name> <r> <g> <b> <alpha> <x y ...>, frame");
     }
 }
 
@@ -312,22 +317,42 @@ static void chimera_size(t_chimera* x, t_symbol* s, long argc, t_atom* argv)
 }
 
 /* bang: draw the head as it is now and send it out as a jit_matrix */
-/* after a frame: send it to the bridge, and say in the Max window what the sender has to say
-   (connected, no bridge there, another sender drawing) */
+/* after a frame: its lines out of the laser outlet, then frame:
+   stroke <name> <r> <g> <b> <alpha> <x> <y> <x> <y> ... (body cm, y up) */
 static void chimera_laser_frame(t_chimera* x)
 {
-    long port = x->laser_port;
-    chimera_max_video_laser_send(x->video, x->laser_send ? 1 : 0, x->laser_host ? x->laser_host->s_name : "", port > 0 ? (unsigned)port : 0);
-    chimera_max_video_laser_frame(x->video);
-    unsigned error = 0;
-    const char* note;
-    while ((note = chimera_max_video_laser_note(x->video, &error)) != NULL) {
-        if (error) {
-            object_error((t_object*)x, "%s", note);
-        } else {
-            object_post((t_object*)x, "%s", note);
-        }
+    if (!x->laser) {
+        return;
     }
+    unsigned count = chimera_max_video_laser_strokes(x->video);
+    for (unsigned i = 0; i < count; i++) {
+        float rgba[4];
+        const double* xy = NULL;
+        size_t n = 0;
+        const char* name = chimera_max_video_laser_stroke(x->video, i, rgba, &xy, &n);
+        if (!name) {
+            continue;
+        }
+        long argc = 5 + (long)n;
+        if (argc > x->laser_atoms_size) {
+            t_atom* grown = (t_atom*)sysmem_resizeptr(x->laser_atoms, (t_ptr_size)(argc * (long)sizeof(t_atom)));
+            if (!grown) {
+                return;
+            }
+            x->laser_atoms = grown;
+            x->laser_atoms_size = argc;
+        }
+        t_atom* a = x->laser_atoms;
+        atom_setsym(a, gensym(name));
+        for (int k = 0; k < 4; k++) {
+            atom_setfloat(a + 1 + k, rgba[k]);
+        }
+        for (size_t k = 0; k < n; k++) {
+            atom_setfloat(a + 5 + k, xy[k]);
+        }
+        outlet_anything(x->laser_out, gensym("stroke"), argc, a);
+    }
+    outlet_anything(x->laser_out, gensym("frame"), 0, NULL);
 }
 
 static void chimera_bang(t_chimera* x)
@@ -342,13 +367,13 @@ static void chimera_bang(t_chimera* x)
     size_t w = 0, h = 0;
     /* bits as head2d::Flags has them */
     unsigned flags = (x->show_handles ? 1 : 0) | (x->show_params ? 2 : 0) | (x->show_particles ? 4 : 0) | (x->show_turbulence ? 8 : 0) | (x->show_trails ? 16 : 0) | (x->show_gaze ? 32 : 0) | (x->show_expression ? 64 : 0) | (x->show_text ? 128 : 0);
-    /* on or off before the frame is drawn: sending records the head's lines as it draws */
-    chimera_max_video_laser_send(x->video, x->laser_send ? 1 : 0, x->laser_host ? x->laser_host->s_name : "", x->laser_port > 0 ? (unsigned)x->laser_port : 0);
+    /* on or off before the frame is drawn: the laser records the head's lines as it draws */
+    chimera_max_video_laser(x->video, x->laser ? 1 : 0);
     const unsigned char* img = chimera_max_video_draw(x->engine, x->video, flags, &w, &h);
     if (!img) {
         return;
     }
-    /* right to left: the laser's frame before the picture */
+    /* right to left: the laser's lines before the picture */
     chimera_laser_frame(x);
     if (!x->matrix) {
         t_jit_matrix_info info;
@@ -415,7 +440,8 @@ static void* chimera_new(t_symbol* s, long argc, t_atom* argv)
         return NULL;
     }
     dsp_setup((t_pxobject*)x, 0);
-    /* outlets are made right to left: signal, matrix, parameter changes */
+    /* outlets are made right to left: signal, matrix, parameter changes, laser */
+    x->laser_out = outlet_new(x, NULL);
     x->params_out = outlet_new(x, NULL);
     x->video_out = outlet_new(x, "jit_matrix");
     outlet_new(x, "signal");
@@ -438,9 +464,9 @@ static void* chimera_new(t_symbol* s, long argc, t_atom* argv)
     x->window[0] = 0;
     x->window[1] = 0;
     x->speech_clock = NULL;
-    x->laser_send = 0;
-    x->laser_host = gensym("127.0.0.1");
-    x->laser_port = 8650;
+    x->laser = 0;
+    x->laser_atoms = NULL;
+    x->laser_atoms_size = 0;
     x->engine = chimera_max_new(sys_getsr() > 0 ? sys_getsr() : 48000.0);
     if (!x->engine) {
         object_error((t_object*)x, "could not start the engine");
@@ -469,6 +495,9 @@ static void chimera_free(t_chimera* x)
     chimera_max_free(x->engine);
     if (x->scratch) {
         sysmem_freeptr(x->scratch);
+    }
+    if (x->laser_atoms) {
+        sysmem_freeptr(x->laser_atoms);
     }
 }
 
@@ -513,16 +542,7 @@ void ext_main(void* r)
     CHIMERA_ONOFF("expression", show_expression, "Brows, blinks, puffed cheeks", "1", "Video");
     CHIMERA_ONOFF("autoreset", autoreset, "A vowel resets the mouth first", "1", "Voice");
     CLASS_ATTR_ACCESSORS(c, "autoreset", NULL, chimera_autoreset_set);
-    CHIMERA_ONOFF("lasersend", laser_send, "Send the head to the laser bridge", "0", "Laser");
-    CLASS_ATTR_SYM(c, "laserhost", 0, t_chimera, laser_host);
-    CLASS_ATTR_LABEL(c, "laserhost", 0, "Laser bridge's address");
-    CLASS_ATTR_DEFAULT_SAVE(c, "laserhost", 0, "127.0.0.1");
-    CLASS_ATTR_CATEGORY(c, "laserhost", 0, "Laser");
-    CLASS_ATTR_LONG(c, "laserport", 0, t_chimera, laser_port);
-    CLASS_ATTR_LABEL(c, "laserport", 0, "Laser bridge's port");
-    CLASS_ATTR_FILTER_CLIP(c, "laserport", 1, 65535);
-    CLASS_ATTR_DEFAULT_SAVE(c, "laserport", 0, "8650");
-    CLASS_ATTR_CATEGORY(c, "laserport", 0, "Laser");
+    CHIMERA_ONOFF("laser", laser, "The head's lines out of the laser outlet, for chimera2laser~", "0", "Laser");
 #undef CHIMERA_ONOFF
 
     class_dspinit(c);

@@ -183,7 +183,7 @@ def basic():
     r = p.obj(ex, TOP + 28, "r ---chimera")
     hp = p.msg(ex + 100, TOP + 28, "help")
     p.comment(ex + 145, TOP + 30, "post every message", 200)
-    c = p.obj(ex, TOP + 70, "chimera~", w=160, ins=1, outs=3, types=["signal", "jit_matrix", ""])
+    c = p.obj(ex, TOP + 70, "chimera~", w=160, ins=1, outs=4, types=["signal", "jit_matrix", "", ""])
     p.wire(r, c)
     p.wire(hp, c)
     g = p.obj(ex, TOP + 110, "*~ 0.5", outs=1, types=["signal"], ins=2)
@@ -196,13 +196,15 @@ def basic():
     p.wire(c, v, 1)
     pr = p.obj(ex + 155, TOP + 110, "s ---params", ins=1, outs=0, types=[])
     p.wire(c, pr, 2)
+    ls = p.obj(ex + 240, TOP + 110, "s ---laser", ins=1, outs=0, types=[])
+    p.wire(c, ls, 3)
     lb = p.obj(ex + 180, TOP + 28, "loadbang", outs=1, types=["bang"])
     dm = p.msg(ex + 250, TOP + 28, "dump")
     p.wire(lb, dm)
     p.wire(dm, c)
     p.comment(ex, TOP + 205, "Left outlet: the voice. Second: the head, as a jit_matrix, each time chimera~ gets a bang "
-              "(video tab). Third: every parameter that changes, as <name> <value> (outlet tab). The laser "
-              "tab sends the head to laser projectors.", 350, 80)
+              "(video tab). Third: every parameter that changes, as <name> <value> (outlet tab). Fourth: "
+              "the head's lines, for chimera2laser~ (laser tab).", 350, 80)
     p.comment(ex, TOP + 280, "The other tabs send to this chimera~ with [s ---chimera]; in your own patch, "
               "connect message boxes straight into its inlet.", 350, 50)
     return p
@@ -431,27 +433,30 @@ def laser():
     p.banner()
     s = sender(p, 15, TOP + 330)
     p.title(15, TOP, "The head on laser projectors")
-    p.comment(15, TOP + 24, "Each bang (video tab) sends the head to laser-chimera's bridge (chimera-laser) "
-              "over the network: its lines, each tagged with the part it is (tongue, lips, skull...), and "
-              "nothing else. The bridge places the head and picks what each projector draws.", 420, 64)
-    lb = p.obj(440, TOP + 100, "loadbang", outs=1, types=["bang"])
-    off = p.msg(440, TOP + 128, "set 0")
+    p.comment(15, TOP + 24, "With @laser 1, each bang (video tab) sends the head's lines out of the fourth outlet: "
+              "stroke <name> <r> <g> <b> <alpha> <x y ...> for each (tongue, lips, skull..., in body cm), "
+              "then frame. chimera2laser~ (a separate package, chimera2laser-for-max) sends them to "
+              "laser-chimera's bridge, which places the head and picks what each projector draws.", 420, 80)
+    lb = p.obj(440, TOP + 110, "loadbang", outs=1, types=["bang"])
+    off = p.msg(440, TOP + 138, "set 0")
     p.wire(lb, off)
-    t = p.toggle(15, TOP + 100)
-    pre = p.obj(45, TOP + 100, "prepend lasersend", w=130)
+    t = p.toggle(15, TOP + 110)
+    pre = p.obj(45, TOP + 110, "prepend laser", w=100)
     p.wire(t, pre)
     p.wire(pre, s)
     p.wire(off, t)
-    p.comment(180, TOP + 102, "send to the bridge", 140)
-    y = TOP + 140
-    for m in ["laserhost 127.0.0.1", "laserport 8650"]:
-        p.wire(p.msg(15, y, m, w=150), s)
-        y += 26
-    p.comment(175, TOP + 142, "the bridge's address and port (8650 unless it was started with --port)", 250, 36)
-    p.comment(15, TOP + 200, "Keep the video running: the bridge blanks the lasers after a second with no frame. "
-              "On another computer, start the bridge with --lan and set laserhost to that computer's address. "
-              "Only one sender draws at a time: while a browser's laser output is on, chimera~'s frames are "
-              "ignored. The Max window says when chimera~ connects, and what the bridge complains about.", 420, 110)
+    p.comment(150, TOP + 112, "the lines out of the fourth outlet", 220)
+    r = p.obj(15, TOP + 150, "r ---laser", outs=1)
+    c2l = p.obj(15, TOP + 180, "chimera2laser~ @host 127.0.0.1 @port 8650", w=280, outs=1)
+    p.wire(r, c2l)
+    n = p.box("number", [15, TOP + 210, 50, 22], None, 1, 2, ["", "bang"], parameter_enable=0)
+    ro = p.obj(70, TOP + 210, "route strokes", outs=2)
+    p.wire(c2l, ro)
+    p.wire(ro, n)
+    p.comment(160, TOP + 212, "lines in each frame", 150)
+    p.comment(15, TOP + 240, "Keep the video running: the bridge blanks the lasers after a second with no frame. "
+              "On another computer, start the bridge with --lan and set chimera2laser~'s @host to that "
+              "computer's address. The Max window says when it connects, and what the bridge complains about.", 420, 66)
     return p
 
 
