@@ -134,3 +134,12 @@ if [ "${1:-}" = "--install" ]; then
     cp "$PKG/README.md" "$PKG/LICENSE" "$PKG/package-info.json" "$DEST/"
     echo "installed in $DEST"
 fi
+
+# the workspace's test package (chimera-max-tests, beside this repository), if it's there: it
+# builds chimera~ from music-xml and max-to-laser merged, so it runs in the background
+SYNC="$ROOT/../chimera-max-tests/sync.sh"
+if [ -x "$SYNC" ] && [ -z "${CHIMERA_MAX_TESTS_SYNC:-}" ]; then
+    mkdir -p "$ROOT/../chimera-max-tests/.work"
+    nohup "$SYNC" chimera >"$ROOT/../chimera-max-tests/.work/chimera-sync.log" 2>&1 &
+    echo "chimera-max-tests: syncing chimera~ in the background (its .work/chimera-sync.log)"
+fi
