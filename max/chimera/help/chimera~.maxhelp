@@ -2870,11 +2870,1099 @@
    },
    {
     "box": {
-     "id": "tab-voice",
+     "id": "tab-sing",
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
       140.0,
+      80.0,
+      22.0
+     ],
+     "numinlets": 0,
+     "numoutlets": 0,
+     "text": "p sing",
+     "patcher": {
+      "fileversion": 1,
+      "appversion": {
+       "major": 9,
+       "minor": 0,
+       "revision": 0,
+       "architecture": "x64",
+       "modernui": 1
+      },
+      "classnamespace": "box",
+      "rect": [
+       0.0,
+       26.0,
+       840,
+       660
+      ],
+      "gridsize": [
+       15.0,
+       15.0
+      ],
+      "default_fontsize": 12.0,
+      "showontab": 1,
+      "boxes": [
+       {
+        "box": {
+         "id": "obj-1",
+         "maxclass": "panel",
+         "patching_rect": [
+          0.0,
+          0.0,
+          840.0,
+          118.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "bgcolor": [
+          0.075,
+          0.09,
+          0.125,
+          1.0
+         ],
+         "border": 0,
+         "rounded": 0,
+         "background": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-2",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          8.0,
+          200.0,
+          40.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "chimera~",
+         "fontsize": 30.0,
+         "fontface": 1,
+         "textcolor": [
+          0.42,
+          0.82,
+          1.0,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-3",
+         "maxclass": "comment",
+         "patching_rect": [
+          160.0,
+          14.0,
+          560.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "v0.1 beta  ·  a physical-modeling voice, with a 2D head for Jitter",
+         "fontsize": 14.0,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-4",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          46.0,
+          812.0,
+          36.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "A physical-modeling voice: a simulated airway (lungs, vocal folds, tongue, lips, nose) that speaks, sings and holds vowels in real time. Sound from the left outlet, the 2D head as a Jitter matrix from the middle one, every parameter that changes from the right.",
+         "fontsize": 12.0,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-5",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          84.0,
+          66.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "chimera~",
+         "fontsize": 12.0,
+         "fontface": 1,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-6",
+         "maxclass": "textbutton",
+         "patching_rect": [
+          78.0,
+          84.0,
+          330.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 3,
+         "outlettype": [
+          "",
+          "",
+          "int"
+         ],
+         "text": "https://github.com/esinger3141/chimera-for-max",
+         "fontsize": 12.0,
+         "bgcolor": [
+          0.075,
+          0.09,
+          0.125,
+          1.0
+         ],
+         "bgovercolor": [
+          0.12,
+          0.15,
+          0.21,
+          1.0
+         ],
+         "textcolor": [
+          0.55,
+          0.78,
+          1.0,
+          1.0
+         ],
+         "textovercolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ],
+         "border": 0,
+         "rounded": 0.0,
+         "align": 0,
+         "parameter_enable": 0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-7",
+         "maxclass": "newobj",
+         "patching_rect": [
+          78.0,
+          84.0,
+          30.6,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          "bang"
+         ],
+         "text": "t b",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-8",
+         "maxclass": "message",
+         "patching_rect": [
+          78.0,
+          84.0,
+          482.0,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": ";max launchbrowser https://github.com/esinger3141/chimera-for-max",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-9",
+         "maxclass": "comment",
+         "patching_rect": [
+          14.0,
+          100.0,
+          340.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Ported by Eric Singer from CHIMERA by Jameson Hodge",
+         "fontsize": 12.0,
+         "textcolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ]
+        }
+       },
+       {
+        "box": {
+         "id": "obj-10",
+         "maxclass": "textbutton",
+         "patching_rect": [
+          345.0,
+          100.0,
+          330.0,
+          18.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 3,
+         "outlettype": [
+          "",
+          "",
+          "int"
+         ],
+         "text": "https://github.com/jamesondh/chimera-vocal-synth",
+         "fontsize": 12.0,
+         "bgcolor": [
+          0.075,
+          0.09,
+          0.125,
+          1.0
+         ],
+         "bgovercolor": [
+          0.12,
+          0.15,
+          0.21,
+          1.0
+         ],
+         "textcolor": [
+          0.55,
+          0.78,
+          1.0,
+          1.0
+         ],
+         "textovercolor": [
+          0.94,
+          0.95,
+          0.97,
+          1.0
+         ],
+         "border": 0,
+         "rounded": 0.0,
+         "align": 0,
+         "parameter_enable": 0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-11",
+         "maxclass": "newobj",
+         "patching_rect": [
+          345.0,
+          100.0,
+          30.6,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          "bang"
+         ],
+         "text": "t b",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-12",
+         "maxclass": "message",
+         "patching_rect": [
+          345.0,
+          100.0,
+          496.40000000000003,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": ";max launchbrowser https://github.com/jamesondh/chimera-vocal-synth",
+         "hidden": 1
+        }
+       },
+       {
+        "box": {
+         "id": "obj-13",
+         "maxclass": "newobj",
+         "patching_rect": [
+          15.0,
+          462.0,
+          95.4,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "s ---chimera"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-14",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          132.0,
+          400.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Sing lyrics note by note: lyric, word, sing",
+         "fontface": 1,
+         "fontsize": 14.0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-15",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          156.0,
+          410.0,
+          52.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "lyric gives the next note its syllable; sing <pitch> <velocity> sings it (velocity 0 releases). Click down the column: each line is one note. Turn audio on (basic tab)."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-16",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          216.0,
+          93.2,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "word hel-lo"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-17",
+         "maxclass": "comment",
+         "patching_rect": [
+          290.0,
+          218.0,
+          165.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "a word over two notes, read whole"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-18",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          244.0,
+          208.4,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "lyric hel begin, sing 60 90"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-19",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          272.0,
+          266.0,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "lyric lo end, sing 64 90, sing 60 0"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-20",
+         "maxclass": "comment",
+         "patching_rect": [
+          290.0,
+          274.0,
+          165.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "a note while one is held: legato"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-21",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          300.0,
+          165.20000000000002,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "sing 67 90, sing 64 0"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-22",
+         "maxclass": "comment",
+         "patching_rect": [
+          290.0,
+          302.0,
+          165.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "no lyric: the vowel carries on"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-23",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          328.0,
+          78.8,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "sing 67 0"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-24",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          356.0,
+          237.20000000000002,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "lyric beautiful 900, sing 62 90"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-25",
+         "maxclass": "comment",
+         "patching_rect": [
+          290.0,
+          358.0,
+          165.0,
+          20.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "every syllable within one note (900 ms)"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-26",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          384.0,
+          78.8,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "sing 62 0"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-27",
+         "maxclass": "message",
+         "patching_rect": [
+          15.0,
+          412.0,
+          42.8,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "stop"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-28",
+         "maxclass": "comment",
+         "patching_rect": [
+          15.0,
+          492.0,
+          410.0,
+          36.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "While it sings, the right outlet sends word <syllable>, which also shows at the lips."
+        }
+       },
+       {
+        "box": {
+         "id": "obj-29",
+         "maxclass": "comment",
+         "patching_rect": [
+          470.0,
+          132.0,
+          340.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "From a keyboard",
+         "fontface": 1,
+         "fontsize": 14.0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-30",
+         "maxclass": "kslider",
+         "patching_rect": [
+          470.0,
+          158.0,
+          336.0,
+          53.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 2,
+         "outlettype": [
+          "int",
+          "int"
+         ],
+         "parameter_enable": 0
+        }
+       },
+       {
+        "box": {
+         "id": "obj-31",
+         "maxclass": "newobj",
+         "patching_rect": [
+          470.0,
+          222.0,
+          66.6,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "pack 0 0"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-32",
+         "maxclass": "newobj",
+         "patching_rect": [
+          470.0,
+          252.0,
+          90.0,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "prepend sing"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-33",
+         "maxclass": "newobj",
+         "patching_rect": [
+          470.0,
+          282.0,
+          95.4,
+          22.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "s ---chimera"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-34",
+         "maxclass": "message",
+         "patching_rect": [
+          470.0,
+          322.0,
+          71.6,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "lyric la"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-35",
+         "maxclass": "message",
+         "patching_rect": [
+          470.0,
+          348.0,
+          86.0,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "lyric moon"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-36",
+         "maxclass": "message",
+         "patching_rect": [
+          470.0,
+          374.0,
+          129.2,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "lyric twin begin"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-37",
+         "maxclass": "message",
+         "patching_rect": [
+          470.0,
+          400.0,
+          107.60000000000001,
+          22.0
+         ],
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "text": "lyric kle end"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-38",
+         "maxclass": "comment",
+         "patching_rect": [
+          600.0,
+          324.0,
+          210.0,
+          66.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "click a lyric, then play a key: each key sings the lyric given before it, or carries the last vowel on"
+        }
+       },
+       {
+        "box": {
+         "id": "obj-39",
+         "maxclass": "comment",
+         "patching_rect": [
+          470.0,
+          432.0,
+          340.0,
+          36.0
+         ],
+         "numinlets": 1,
+         "numoutlets": 0,
+         "outlettype": [],
+         "text": "Anything that sends lyric and sing can make chimera~ sing: a sequencer, a coll, or a score player."
+        }
+       }
+      ],
+      "lines": [
+       {
+        "patchline": {
+         "source": [
+          "obj-6",
+          0
+         ],
+         "destination": [
+          "obj-7",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-7",
+          0
+         ],
+         "destination": [
+          "obj-8",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-10",
+          0
+         ],
+         "destination": [
+          "obj-11",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-11",
+          0
+         ],
+         "destination": [
+          "obj-12",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-16",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-18",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-19",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-21",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-23",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-24",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-26",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-27",
+          0
+         ],
+         "destination": [
+          "obj-13",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-30",
+          0
+         ],
+         "destination": [
+          "obj-31",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-30",
+          1
+         ],
+         "destination": [
+          "obj-31",
+          1
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-31",
+          0
+         ],
+         "destination": [
+          "obj-32",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-32",
+          0
+         ],
+         "destination": [
+          "obj-33",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-34",
+          0
+         ],
+         "destination": [
+          "obj-33",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-35",
+          0
+         ],
+         "destination": [
+          "obj-33",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-36",
+          0
+         ],
+         "destination": [
+          "obj-33",
+          0
+         ],
+         "hidden": 1
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-37",
+          0
+         ],
+         "destination": [
+          "obj-33",
+          0
+         ],
+         "hidden": 1
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "box": {
+     "id": "tab-voice",
+     "maxclass": "newobj",
+     "patching_rect": [
+      10.0,
+      165.0,
       80.0,
       22.0
      ],
@@ -5312,7 +6400,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      165.0,
+      190.0,
       80.0,
       22.0
      ],
@@ -8768,7 +9856,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      190.0,
+      215.0,
       80.0,
       22.0
      ],
@@ -10401,7 +11489,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      215.0,
+      240.0,
       80.0,
       22.0
      ],
@@ -11453,7 +12541,7 @@
      "maxclass": "newobj",
      "patching_rect": [
       10.0,
-      240.0,
+      265.0,
       80.0,
       22.0
      ],

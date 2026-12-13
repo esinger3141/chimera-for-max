@@ -311,6 +311,51 @@ ARTIC = [
 ]
 
 
+def sing():
+    p = Patch()
+    p.banner()
+    s = sender(p, 15, TOP + 330)
+    p.title(15, TOP, "Sing lyrics note by note: lyric, word, sing")
+    p.comment(15, TOP + 24, "lyric gives the next note its syllable; sing <pitch> <velocity> sings it (velocity 0 "
+              "releases). Click down the column: each line is one note. Turn audio on (basic tab).", 410, 52)
+    steps = [("word hel-lo", "a word over two notes, read whole"),
+             ("lyric hel begin, sing 60 90", ""),
+             ("lyric lo end, sing 64 90, sing 60 0", "a note while one is held: legato"),
+             ("sing 67 90, sing 64 0", "no lyric: the vowel carries on"),
+             ("sing 67 0", ""),
+             ("lyric beautiful 900, sing 62 90", "every syllable within one note (900 ms)"),
+             ("sing 62 0", ""),
+             ("stop", "")]
+    y = TOP + 84
+    for t, what in steps:
+        m = p.msg(15, y, t)
+        p.wire(m, s)
+        if what:
+            p.comment(290, y + 2, what, 165)
+        y += 28
+    p.comment(15, TOP + 360, "While it sings, the right outlet sends word <syllable>, which also shows at the lips.", 410, 36)
+
+    x = 470
+    p.title(x, TOP, "From a keyboard", 340)
+    k = p.box("kslider", [x, TOP + 26, 336, 53], None, 2, 2, ["int", "int"], parameter_enable=0)
+    pk = p.obj(x, TOP + 90, "pack 0 0")
+    ps = p.obj(x, TOP + 120, "prepend sing", w=90)
+    p.wire(k, pk, 0, 0)
+    p.wire(k, pk, 1, 1)
+    p.wire(pk, ps)
+    s2 = sender(p, x, TOP + 150)
+    p.wire(ps, s2)
+    y = TOP + 190
+    for t in ["lyric la", "lyric moon", "lyric twin begin", "lyric kle end"]:
+        p.wire(p.msg(x, y, t), s2)
+        y += 26
+    p.comment(x + 130, TOP + 192, "click a lyric, then play a key: each key sings the lyric given before it, "
+              "or carries the last vowel on", 210, 66)
+    p.comment(x, TOP + 300, "Anything that sends lyric and sing can make chimera~ sing: a sequencer, a coll, or "
+              "a score player.", 340, 36)
+    return p
+
+
 def voice():
     p = Patch()
     p.banner()
@@ -497,7 +542,7 @@ def outlet():
 
 def main():
     root = Patch()
-    tabs = [("basic", basic()), ("speech", speech()), ("voice", voice()), ("mouth", mouth()),
+    tabs = [("basic", basic()), ("speech", speech()), ("sing", sing()), ("voice", voice()), ("mouth", mouth()),
             ("video", video()), ("beats", beats()), ("outlet", outlet())]
     for i, (name, tab) in enumerate(tabs):
         b = {
