@@ -70,8 +70,9 @@ typedef struct _chimera {
     void* speech_clock;
 } t_chimera;
 
-/* how often a speaking voice is checked for its next word (ms) */
-#define SPEECH_POLL_MS 10
+/* how often a speaking voice is checked for its next word, and a sung note for its next
+   syllable (ms): a syllable can sound this late */
+#define SPEECH_POLL_MS 2
 
 static t_class* chimera_class = NULL;
 
@@ -184,7 +185,7 @@ static void chimera_send(t_chimera* x, const char* sel, long argc, t_atom* argv)
     }
     unsigned code = chimera_max_message(x->engine, sel, nums, (size_t)n, text, full);
     chimera_output_changes(x);
-    /* speech started (or is still going): follow its words */
+    /* speech or singing started (or is still going): follow it */
     if (x->speech_clock && chimera_max_poll(x->engine)) {
         chimera_output_changes(x);
         clock_fdelay(x->speech_clock, SPEECH_POLL_MS);

@@ -63,6 +63,7 @@ The help patch has a tab for each topic:
 |---|---|
 | basic | vowels, the breath (`gate`), notes from a keyboard, bodies |
 | speech | `speak`, `speakipa`, `rate`, `lang`, the words at the lips |
+| sing | lyrics note by note: `lyric`, `word`, `sing`, from message boxes or a keyboard |
 | voice | the source: pitch, pressure, breathiness, vibrato and more |
 | mouth | all 17 articulators, the vowels, `reset`, `@autoreset` |
 | video | drawing the head, dragging handles, what it draws |
@@ -71,6 +72,22 @@ The help patch has a tab for each topic:
 
 Send `help` to `chimera~` to print every message in the Max window, and `version` to print its
 release. To change the release, edit `max/VERSION` and rebuild.
+
+## Singing lyrics
+
+`chimera~` sings note by note from three messages, so anything can give it lyrics and notes (a
+keyboard, a sequencer, a score player):
+
+| Message | |
+|---|---|
+| `lyric <text> [single\|begin\|middle\|end] [ms]` | the next note's syllable; a word of several syllables ("beautiful", "good-night") is all sung within that note (`ms`: the note's length) |
+| `word <whole word>` | `hel-lo`: read whole, so it sounds as the dictionary says it, then given out one syllable per begin/middle/end lyric |
+| `sing <midi> <velocity>` | a note; velocity 0 ends it. A note with no lyric carries the previous vowel on to its pitch; a note while another is held is sung legato |
+
+While it sings, the right outlet sends `word <syllable>`, which also shows at the lips. While a
+vowel is sung, the lyric shapes the mouth, so the mouth messages move the jaw, tongue and lips only
+a little; the source settings (breathiness, tension, fry, roughness, brightness, drift) apply in
+full, as do `vibratoDepth` and the parts of the mouth vowels leave alone (velum, larynx).
 
 ## Build it yourself
 

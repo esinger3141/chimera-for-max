@@ -20,6 +20,13 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use chimera::anatomy::human::{ArticKey, ArticPatch, BodyMix, NEUTRAL};
+use std::collections::VecDeque;
+
+use chimera::control::singer::Singer;
+use chimera::phonetics::Syllable;
+use chimera::phonetics::mandarin::MandarinLexicon;
+use chimera::phonetics::sing::LiveSyllable;
+use chimera::phonetics::syllables::lyrics_in;
 use chimera::engine::Engine;
 use chimera::phonetics::beatbox::BeatStep;
 use chimera::phonetics::planner;
@@ -60,6 +67,13 @@ pub const PARAMS_HELP: &str = "chimera~ messages:
     window isn't the matrix's size); shift-drag the lips to spread them; tipFree 1 frees the tip
   changes: every parameter that changes comes out of the rightmost outlet as <name> <value>
     (body <female> <child>); dump sends them all
+  singing (lyrics note by note, from a keyboard, a sequencer or a score player):
+    lyric <text> [single|begin|middle|end] [ms] (the next note's syllable: a word of several
+    syllables, \"beautiful\" or \"good-night\", is all sung within that note; ms its length)
+    word <whole word> (hel-lo: read whole, then given out one syllable a begin/middle/end lyric)
+    sing <midi> <velocity> (velocity 0 releases; a note with no lyric carries the vowel on to its
+    pitch; a note while another is held is legato) | stop
+    while it sings, the third outlet sends word <syllable>
   help | version (post the release)";
 
 /// What the performer has set, kept so a rebuilt engine (new sample rate) sounds the same, and
@@ -121,6 +135,49 @@ fn source_patch(i: usize, x: f64) -> SourcePatch {
     p
 }
 
+/// The longest a syllable but the last gets when several share one note (s).
+const SYLLABLE_SLOT: f64 = 0.16;
+
+/// Singing note by note (`lyric`, `word`, `sing`): the engine's singer, given one syllable per
+/// note as the lyrics arrive.
+struct Live {
+    singer: Singer,
+    /// the syllables a `word` read, for the begin/middle/end lyrics that follow, in turn
+    word: VecDeque<Syllable>,
+    /// the next note's lyric: its syllables, and the note's length (s) if known
+    pending: Option<(Vec<Syllable>, Option<f64>)>,
+    /// the vowel a melisma carries on
+    parent: LiveSyllable,
+    /// the sounding note's later syllables: (voice-clock time, midi, velocity, syllable)
+    queue: VecDeque<(f64, u8, f64, Syllable)>,
+    /// the syllable at the lips, and a key that changes with each one (for the video)
+    shown: Option<(u64, String)>,
+    count: u64,
+}
+
+impl Live {
+    fn new() -> Live {
+        Live { singer: Singer::new(), word: VecDeque::new(), pending: None, parent: LiveSyllable::ah(), queue: VecDeque::new(), shown: None, count: 0 }
+    }
+
+    /// Sing one syllable on `midi` (legato if a note is sounding).
+    fn start(&mut self, e: &mut Engine, midi: u8, velocity: f64, syl: &Syllable) {
+        let live = LiveSyllable::from(syl);
+        let _ = self.singer.set_syllables(vec![live]);
+        self.singer.note_on(e, midi, velocity);
+        self.parent = live;
+        self.count += 1;
+        self.shown = Some((self.count, syl.text.clone()));
+    }
+
+    /// A note with no lyric: the last vowel carries on at its pitch.
+    fn melisma(&mut self, e: &mut Engine, midi: u8, velocity: f64) {
+        let _ = self.singer.set_syllables(vec![self.parent, LiveSyllable { melisma: true, ..LiveSyllable::ah() }]);
+        self.singer.set_cursor(1);
+        self.singer.note_on(e, midi, velocity);
+    }
+}
+
 /// The whole mouth at rest, the tongue tip freed.
 fn rest() -> ArticPatch {
     let mut p = ArticPatch::default();
@@ -147,6 +204,8 @@ pub struct Chimera {
     next_speech: AtomicU64,
     /// the word last reported (speech id, word index)
     last_word: Mutex<Option<(u64, usize)>>,
+    /// singing note by note. Lock order: live, then engine.
+    live: Mutex<Live>,
 }
 
 fn body_name(b: BodyMix) -> &'static str {
@@ -184,6 +243,7 @@ impl Chimera {
             speech: Mutex::new(None),
             next_speech: AtomicU64::new(1),
             last_word: Mutex::new(None),
+            live: Mutex::new(Live::new()),
         }
     }
 
@@ -246,9 +306,142 @@ impl Chimera {
         }
     }
 
-    /// Follow the speech: report each word as it starts and the end. Returns whether it is still
-    /// speaking (the caller polls again soon while it is).
+    /// Follow the speech (report its words and its end) and sing the later syllables of a note
+    /// when their time comes. Returns whether either is still going (the caller polls again soon
+    /// while it is).
     pub fn poll(&self) -> bool {
+        let speaking = self.poll_speech();
+        let singing = self.poll_live();
+        speaking || singing
+    }
+
+    fn live(&self) -> std::sync::MutexGuard<'_, Live> {
+        self.live.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Lyrics → syllables, in the language set.
+    fn read_lyric(&self, text: &str) -> Vec<Syllable> {
+        let lang = self.settings().lang.lyrics();
+        lyrics_in(text, speech::g2p(), &MandarinLexicon::new(), lang).into_iter().filter(|s| s.melisma != Some(true)).collect()
+    }
+
+    /// `word hel-lo`: the whole word, read so the dictionary pronounces it, kept for the
+    /// begin/middle/end lyrics that follow if it splits into as many syllables as written.
+    fn word(&self, text: &str) {
+        let pieces = text.split('-').filter(|p| !p.trim().is_empty()).count();
+        let syl = self.read_lyric(text);
+        let mut live = self.live();
+        live.word.clear();
+        if pieces > 1 && syl.len() == pieces {
+            live.word.extend(syl);
+        }
+    }
+
+    /// `lyric <text> [syllabic] [ms]`: the next note's syllables.
+    fn lyric(&self, full: &str) -> Result<(), String> {
+        let mut tokens: Vec<&str> = full.split_whitespace().collect();
+        let mut len = None;
+        if tokens.len() > 1 {
+            if let Some(ms) = tokens.last().and_then(|t| t.parse::<f64>().ok()).filter(|x| x.is_finite() && *x > 0.0) {
+                len = Some(ms / 1000.0);
+                tokens.pop();
+            }
+        }
+        let mut syllabic = "single";
+        if tokens.len() > 1 && matches!(tokens.last(), Some(&("single" | "begin" | "middle" | "end"))) {
+            syllabic = tokens.pop().unwrap_or("single");
+        }
+        let text = tokens.join(" ");
+        if text.is_empty() {
+            return Err("lyric: expects text".into());
+        }
+        // a syllable of a word read whole
+        let from_word = if syllabic != "single" { self.live().word.pop_front() } else { None };
+        let syl = match from_word {
+            Some(s) => vec![s],
+            None => self.read_lyric(&text),
+        };
+        let mut live = self.live();
+        if syllabic == "single" || syllabic == "end" {
+            live.word.clear();
+        }
+        // nothing to sing in it ("-", punctuation): the note is a melisma
+        live.pending = (!syl.is_empty()).then_some((syl, len));
+        Ok(())
+    }
+
+    /// `sing <midi> <velocity>`: a key down (its lyric, or the vowel carried on) or up.
+    fn sing(&self, midi: u8, velocity: f64) {
+        let (body, mut changed) = (self.settings().body, None);
+        let mut live = self.live();
+        live.singer.body = body;
+        let mut e = self.engine();
+        if velocity > 0.0 {
+            live.queue.retain(|q| q.1 != midi);
+            match live.pending.take() {
+                Some((syl, len)) => {
+                    live.start(&mut e, midi, velocity, &syl[0]);
+                    changed = Some(syl[0].text.clone());
+                    // the rest within the note: short slots, the last holding on
+                    let step = len.map_or(SYLLABLE_SLOT, |l| (l / syl.len() as f64).min(SYLLABLE_SLOT));
+                    let now = e.clock();
+                    for (j, s) in syl.into_iter().enumerate().skip(1) {
+                        live.queue.push_back((now + step * j as f64, midi, velocity, s));
+                    }
+                }
+                None => live.melisma(&mut e, midi, velocity),
+            }
+        } else {
+            live.queue.retain(|q| q.1 != midi);
+            live.singer.note_off(&mut e, midi);
+            if live.singer.sounding_note().is_none() {
+                live.shown = None;
+            }
+        }
+        drop(e);
+        drop(live);
+        if let Some(t) = changed {
+            self.changed(format!("word {}", t.split_whitespace().collect::<Vec<_>>().join("_")));
+        }
+    }
+
+    /// Stop singing: every note, and what was waiting.
+    fn stop_live(&self) {
+        let mut live = self.live();
+        live.queue.clear();
+        live.pending = None;
+        live.word.clear();
+        live.shown = None;
+        live.singer.stop_all(&mut self.engine());
+    }
+
+    /// The later syllables of a note, when their time comes.
+    fn poll_live(&self) -> bool {
+        let mut live = self.live();
+        if live.queue.is_empty() {
+            return false;
+        }
+        let mut e = self.engine();
+        let now = e.clock();
+        let mut sung = Vec::new();
+        while live.queue.front().is_some_and(|q| q.0 <= now) {
+            if let Some((_, midi, velocity, syl)) = live.queue.pop_front() {
+                live.start(&mut e, midi, velocity, &syl);
+                sung.push(syl.text);
+            }
+        }
+        let more = !live.queue.is_empty();
+        drop(e);
+        drop(live);
+        for t in sung {
+            self.changed(format!("word {}", t.split_whitespace().collect::<Vec<_>>().join("_")));
+        }
+        more
+    }
+
+    /// Follow the speech: report each word as it starts and the end. Returns whether it is still
+    /// speaking.
+    fn poll_speech(&self) -> bool {
         let clock = self.engine().clock();
         let mut sp = self.speech();
         let Some(spoken) = sp.as_ref() else {
@@ -274,6 +467,10 @@ impl Chimera {
 
     /// The word sounding now and a key that changes with each new word (for the video).
     pub fn word_now(&self) -> Option<(u64, String)> {
+        if let Some(w) = self.live().shown.clone() {
+            // the sung syllables' keys stay apart from speech's (whose id sits above bit 20)
+            return Some((w.0 | 1 << 63, w.1));
+        }
         let clock = self.engine().clock();
         let sp = self.speech();
         let spoken = sp.as_ref()?;
@@ -321,6 +518,8 @@ impl Chimera {
         e.set_source(&s.source);
         e.set_bend(mtof(69.0 + s.bend) / 440.0);
         e.set_gate(s.gate);
+        // a new voice clock: the waiting syllables' times no longer hold
+        self.stop_live();
         *self.engine() = e;
     }
 
@@ -402,7 +601,12 @@ impl Chimera {
             return Ok(None);
         }
         if let Some(i) = SOURCE_NAMES.iter().position(|n| *n == sel) {
-            self.set_source(&source_patch(i, num(0)?));
+            let x = num(0)?;
+            // the singer puts its own vibrato on held vowels: this sets that too
+            if sel == "vibratoDepth" {
+                self.live().singer.vibrato = x;
+            }
+            self.set_source(&source_patch(i, x));
             return Ok(None);
         }
         match sel {
@@ -465,10 +669,18 @@ impl Chimera {
                 self.engine().beat_hit(&step);
             }
             "stop" => {
+                self.stop_live();
                 *self.note.lock().unwrap_or_else(|e| e.into_inner()) = None;
                 self.engine().stop_speech();
                 self.cut_speech();
                 self.set_gate(0.0);
+            }
+            "lyric" => self.lyric(full)?,
+            "word" => self.word(full.trim()),
+            "sing" => {
+                let m = num(0)?.round().clamp(0.0, 127.0) as u8;
+                let vel = nums.get(1).copied().filter(|x| x.is_finite()).unwrap_or(100.0).clamp(0.0, 127.0);
+                self.sing(m, vel);
             }
             "speak" => self.speak(full.trim(), false)?,
             "speakipa" => self.speak(full.trim(), true)?,
@@ -641,6 +853,62 @@ mod tests {
         c.message("stop", &[], "").unwrap();
         assert!(c.take_changes().contains(&"speaking 0".to_string()));
         assert!(!c.poll());
+    }
+
+    /// Render and poll until nothing is waiting or `secs` pass: the changes, and the energy.
+    fn run(c: &Chimera, secs: f64) -> (Vec<String>, f64) {
+        let mut buf = vec![0f32; 480];
+        let (mut out, mut energy) = (Vec::new(), 0.0);
+        for _ in 0..(secs * 100.0) as usize {
+            c.render(&mut buf);
+            energy += buf.iter().map(|x| (*x as f64).powi(2)).sum::<f64>();
+            c.poll();
+            out.extend(c.take_changes());
+        }
+        (out, energy)
+    }
+
+    fn words(out: &[String]) -> Vec<String> {
+        out.iter().filter_map(|l| l.strip_prefix("word ")).map(str::to_string).collect()
+    }
+
+    #[test]
+    fn lyrics_and_notes_sing_syllable_by_syllable() {
+        let c = Chimera::new(48000.0);
+        // hel-lo over two notes, legato, as a score player sends them
+        c.message_full("word", &[f64::NAN], "hel-lo", "hel-lo").unwrap();
+        c.message_full("lyric", &[f64::NAN, f64::NAN, 500.0], "hel begin", "hel begin 500").unwrap();
+        c.message("sing", &[60.0, 90.0], "").unwrap();
+        let (a, e1) = run(&c, 0.5);
+        c.message_full("lyric", &[f64::NAN, f64::NAN, 500.0], "lo end", "lo end 500").unwrap();
+        c.message("sing", &[64.0, 90.0], "").unwrap();
+        c.message("sing", &[60.0, 0.0], "").unwrap();
+        // no lyric: the vowel carries on to G
+        c.message("sing", &[67.0, 90.0], "").unwrap();
+        c.message("sing", &[64.0, 0.0], "").unwrap();
+        let (b, _) = run(&c, 0.5);
+        assert!(e1 > 1e-3, "it sang: {e1}");
+        assert_eq!(words(&a).len(), 1, "{a:?}");
+        assert_eq!(words(&b).len(), 1, "lo, then nothing new for the melisma: {b:?}");
+        assert_eq!(c.word_now().map(|w| w.1), Some(words(&b)[0].clone()), "the syllable at the lips");
+        c.message("sing", &[67.0, 0.0], "").unwrap();
+        run(&c, 0.6);
+        assert_eq!(c.word_now(), None);
+        // a word of three syllables on one note of 0.9 s: all sung within it, in 0.16 s slots
+        c.message_full("lyric", &[f64::NAN, f64::NAN, 900.0], "beautiful single", "beautiful single 900").unwrap();
+        c.message("sing", &[62.0, 90.0], "").unwrap();
+        let (out, _) = run(&c, 0.5);
+        let w = words(&out);
+        assert_eq!(w.len(), 3, "{out:?}");
+        // stop ends it, and the queue with it
+        c.message_full("lyric", &[], "good-night", "good-night").unwrap();
+        c.message("sing", &[62.0, 90.0], "").unwrap();
+        c.take_changes();
+        c.message("stop", &[], "").unwrap();
+        let (out, _) = run(&c, 0.5);
+        assert!(words(&out).is_empty(), "{out:?}");
+        assert!(!c.poll());
+        assert!(c.message_full("lyric", &[], "", "").is_err());
     }
 
     #[test]
